@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -14,6 +15,15 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.Role
@@ -35,6 +45,36 @@ import compose.icons.tablericons.Calculator
 import compose.icons.tablericons.Logout
 import compose.icons.tablericons.Rotate
 
+/** Buy Me a Coffee button — centered, brand-width, with the app's own press language. */
+@Composable
+private fun BmcButton(onClick: () -> Unit) {
+    val haptics = rememberKraftHaptics()
+    var pressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = lgSpring(),
+        label = "bmcScale",
+    )
+    LaunchedEffect(pressed) {
+        if (pressed) { delay(150L); pressed = false }
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Image(
+            painter = painterResource(com.kedharsairam.langkraft.R.drawable.bmc_button),
+            contentDescription = "Support",
+            modifier = Modifier
+                .width(182.dp)
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .clip(RoundedCornerShape(8.dp))
+                .clickable {
+                    pressed = true
+                    haptics.tick()
+                    onClick()
+                }
+        )
+    }
+}
+
 /** Options tab root: Reference, Guide, Your data, About, Accessibility, Exit. */
 @Composable
 fun OptionsScreen(
@@ -43,6 +83,8 @@ fun OptionsScreen(
     onGuide: () -> Unit,
     onCredits: () -> Unit,
     onExit: () -> Unit,
+    onPrivacy: () -> Unit,
+    onOpenUrl: (String) -> Unit,
     vm: OptionsViewModel = viewModel(),
     prefs: PreferencesViewModel = viewModel()
 ) {
@@ -76,13 +118,16 @@ fun OptionsScreen(
                         if (state.ackedCount == 0) "None acknowledged" else "${state.ackedCount} acknowledged",
                         onClick = { confirmReset = true })
                 },
-                {
-                    OptionItem(buildAnnotatedString {
-                        withStyle(SpanStyle(color = C.Accent)) { append("Privacy") }
-                    }, "All data stays on this device. No network permission, no analytics, " +
-                        "no backup. The APK requests no permissions at all.")
-                }
             ))
+            Spacer(Modifier.height(Spacing.L))
+
+            // Support — Buy Me a Coffee, same as WallKraft.
+            OptionCard("Support", listOf {
+                    Text("If you enjoy LangKraft, buy me a coffee:",
+                        style = LgFootnote, color = C.Muted,
+                        modifier = Modifier.padding(bottom = Spacing.S))
+                    BmcButton { onOpenUrl("https://buymeacoffee.com/kedhartech") }
+            })
             Spacer(Modifier.height(Spacing.L))
 
             // About at the end of the informational sections.
@@ -90,22 +135,46 @@ fun OptionsScreen(
                 {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(vertical = Spacing.Xs)) {
-                        BrandMark(44.dp)
+                        Image(painterResource(com.kedharsairam.langkraft.R.drawable.developer_avatar),
+                            contentDescription = "Developer photo",
+                            modifier = Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)))
                         Spacer(Modifier.width(Spacing.S))
-                        Text(buildAnnotatedString {
-                            withStyle(SpanStyle(color = C.Ink)) { append("Lang") }
-                            withStyle(SpanStyle(color = C.Accent)) { append("Kraft") }
-                        }, style = LgWordmark)
+                        Column {
+                            Text("Kedhar", style = LgHeadline, color = C.Ink)
+                            Text("Developer & Designer", style = LgFootnote, color = C.Muted)
+                        }
                     }
                 },
                 {
                     OptionItem(buildAnnotatedString {
-                        withStyle(SpanStyle(color = C.Ink)) {
-                            append("19 languages · 35 lessons · Works offline")
-                        }
-                    }, "Version ${BuildConfig.VERSION_NAME}")
+                        withStyle(SpanStyle(color = C.Ink)) { append("LangKraft") }
+                    }, "Version ${BuildConfig.VERSION_NAME} · 19 languages · 35 lessons")
                 },
-                { OptionRow(title = "Credits", subtitle = "Sources and licenses", onClick = onCredits) }
+                {
+                    OptionRow(title = "Check for updates",
+                        subtitle = when {
+                            state.checking -> "Checking…"
+                            state.update != null -> "Update available"
+                            state.upToDate -> "Up to date"
+                            state.updateFailed -> "Check failed. Try again."
+                            else -> "Check GitHub for a newer version"
+                        },
+                        trailing = {
+                            when {
+                                state.checking -> CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = C.Accent)
+                                state.update != null -> Box(Modifier.size(8.dp)
+                                    .background(C.Accent, androidx.compose.foundation.shape.CircleShape))
+                            }
+                        },
+                        onClick = { vm.checkForUpdates() }) },
+
+                { OptionRow(title = "GitHub", subtitle = "kedharsairam/langkraft",
+                    onClick = { onOpenUrl("https://github.com/kedharsairam/langkraft") }) },
+                { OptionRow(title = "Privacy policy", subtitle = "What the app does with your data",
+                    onClick = onPrivacy) },
+                { OptionRow(title = "Open-source licenses", subtitle = "Sources, fonts and icons",
+                    onClick = onCredits) }
             ))
             Spacer(Modifier.height(Spacing.L))
 
@@ -150,6 +219,23 @@ fun OptionsScreen(
             })
             Spacer(Modifier.height(Spacing.Xl))
         }
+    }
+
+    if (state.update != null) {
+        val u = state.update!!
+        AlertDialog(
+            onDismissRequest = { /* keep state; user can reopen */ },
+            title = { Text("Update available", style = LgTitle2, color = C.Ink) },
+            text = { Text("Version ${u.version} is available.${if (u.notes.isNotBlank()) "\n\n" + u.notes.take(400) else ""}",
+                style = LgBody, color = C.Muted) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onOpenUrl(u.apkUrl)
+                    vm.dismissUpdate()
+                }) { Text("Download") }
+            },
+            dismissButton = { TextButton(onClick = { vm.dismissUpdate() }) { Text("Later") } }
+        )
     }
 
     if (confirmReset) {

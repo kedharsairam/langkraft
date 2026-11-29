@@ -53,9 +53,9 @@ fun HomeScreen(
                 modifier = Modifier.weight(1f).semantics { heading() }, maxLines = 1)
         }
         Spacer(Modifier.height(Spacing.Xs))
-        Text("Works offline · No permissions · No tracking",
+        Text("Works offline · No tracking",
             style = LgFootnote, color = C.Muted,
-            modifier = Modifier.semantics { contentDescription = "Works fully offline with no permissions or tracking" })
+            modifier = Modifier.semantics { contentDescription = "Works fully offline with no tracking" })
         Spacer(Modifier.height(Spacing.S))
 
         when (val s = state) {

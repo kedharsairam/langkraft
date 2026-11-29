@@ -1,5 +1,6 @@
-<!-- LangKraft: zero-permission app. No <uses-permission> lines, by design. -->
+<!-- LangKraft: only INTERNET, used solely for the manual GitHub update check. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:name=".LangKraftApp"
         android:label="LangKraft"

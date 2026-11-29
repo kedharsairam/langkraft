@@ -42,6 +42,7 @@ import com.kedharsairam.langkraft.presentation.components.LangTab
 import com.kedharsairam.langkraft.presentation.screens.OptionsScreen
 import com.kedharsairam.langkraft.presentation.screens.NumbersPickerScreen
 import com.kedharsairam.langkraft.presentation.screens.GuideScreen
+import com.kedharsairam.langkraft.presentation.screens.PrivacyScreen
 import com.kedharsairam.langkraft.presentation.screens.CreditsScreen
 import com.kedharsairam.langkraft.presentation.screens.HardScreen
 import com.kedharsairam.langkraft.presentation.screens.HomeScreen
@@ -117,6 +118,7 @@ private fun NavHostController.openTab(route: Any) {
 
 @Composable
 fun LangKraftNav(onExit: () -> Unit) {
+    val navContext = androidx.compose.ui.platform.LocalContext.current
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     var confirmExit by rememberSaveable { mutableStateOf(false) }
@@ -225,7 +227,14 @@ fun LangKraftNav(onExit: () -> Unit) {
                     onNumbers = { nav.navigate(NumbersLanguages) { launchSingleTop = true } },
                     onGuide = { nav.navigate(Guide) },
                     onCredits = { nav.navigate(Credits) },
-                    onExit = { confirmExit = true }
+                    onExit = { confirmExit = true },
+                    onPrivacy = { nav.navigate(com.kedharsairam.langkraft.navigation.Privacy) },
+                    onOpenUrl = { url ->
+                        try {
+                            navContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(url)))
+                        } catch (e: Exception) { /* no browser available */ }
+                    }
                 )
             }
             composable<Credits> {
@@ -233,6 +242,9 @@ fun LangKraftNav(onExit: () -> Unit) {
             }
             composable<Guide> {
                 GuideScreen(onBack = { nav.popBackStack() })
+            }
+            composable<com.kedharsairam.langkraft.navigation.Privacy> {
+                PrivacyScreen(onBack = { nav.popBackStack() })
             }
         }
         }

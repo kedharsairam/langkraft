@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object Options
 @Serializable data object Credits
 @Serializable data object Guide
+@Serializable data object Privacy
 @Serializable data object NumbersLanguages
 
 @Serializable data class Language(val code: String, val lesson: Int? = null, val phrase: String? = null)

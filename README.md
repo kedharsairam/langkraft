@@ -3,7 +3,7 @@
 An offline travel phrasebook for 19 languages. Every phrase is written in Latin letters with a
 pronunciation guide, so you can say it without reading the language.
 
-19 languages · 35 lessons each · 8,731 phrases · no network, no account, no permissions.
+19 languages · 35 lessons each · 8,731 phrases · no account, no data collection.
 
 ## What's in it
 
@@ -16,13 +16,14 @@ pronunciation guide, so you can say it without reading the language.
 - **Briefing** — a short note on sounds and politeness when you first open a language.
 - **Options** — Guide, Your data, About, Accessibility, Exit.
 
-Everything works offline. Nothing leaves the device.
+Everything works offline. The only network request is an optional update check you trigger
+from About.
 
 ## Privacy
 
-The manifest declares no permissions. No INTERNET, microphone, location, analytics, ads or
-accounts. `allowBackup` is false. The only entry in the built APK is AndroidX's own internal
-permission.
+No data is collected; nothing is sent automatically. The manifest declares one permission,
+INTERNET, used solely for the manual "Check for updates" call to the public GitHub Releases
+API. No microphone, location, analytics, ads or accounts. `allowBackup` is false.
 
 ## Languages
 
