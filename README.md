@@ -11,10 +11,11 @@ pronunciation guide, so you can say it without reading the language.
 - **Lesson** — one phrase at a time: the words, how to say them, and a short tip. Use ‹ › to move;
   star a phrase to save it.
 - **Search** — find a phrase across all languages and open it directly.
-- **Hard** — your starred phrases. Review them with Again / Steady / Easy; no scores or streaks.
+- **Hard** — your starred phrases, grouped by language. No scores, streaks or grading.
 - **Numbers** — pick a language and read its numbers.
+- **Emergency** — eleven fixed crisis lines for every language, ready in one tap.
 - **Briefing** — a short note on sounds and politeness when you first open a language.
-- **Options** — Guide, Your data, About, Accessibility, Exit.
+- **Options** — Guide, Your data, Support, About, Accessibility, Exit.
 
 Everything works offline. The only network request is an optional update check you trigger
 from About.
