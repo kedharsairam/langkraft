@@ -18,9 +18,9 @@ class SmokeTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun home_showsLanguageList() {
-        rule.onNodeWithText("LangKraft").assertIsDisplayed()
-        // The emergency tile is the pinned feature below the hero.
+        // The emergency tile and section header are stable; the wordmark is an annotated string.
         rule.onNodeWithText("Emergency phrases").assertIsDisplayed()
+        rule.onAllNodesWithText("Languages").assertCountEquals(2)
     }
 
     @Test fun tabs_navigateToTheirSections() {
