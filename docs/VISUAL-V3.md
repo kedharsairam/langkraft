@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT CURRENT STATE.** Written for an earlier revision of the app. Do not treat its claims as live; verify against source and `data/shared-kb/langkraft/improvement-plan-2026-11-29.md`.
+
 # LangKraft visual v3 — "signal cards"
 
 Why: v2 was calm and correct but too flat, weak in hierarchy, sparse, and generic. User asked

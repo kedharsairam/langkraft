@@ -22,7 +22,6 @@ sealed interface LanguageUiState {
         val name: String = "",
         val theme: Int = 1,
         val index: Int = 0,
-        val query: String = "",
         val starred: Set<String> = emptySet(),
         val sound: SoundCheck? = null,
         val soundAcked: Boolean = false
@@ -72,14 +71,12 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setTheme(t: Int) {
         val s = _state.value as? LanguageUiState.Ready ?: return
-        _state.value = s.copy(theme = t, index = 0, query = "")
+        _state.value = s.copy(theme = t, index = 0)
         viewModelScope.launch { repo.markVisited(lang, t) }
     }
 
-    fun setQuery(q: String) {
-        val s = _state.value as? LanguageUiState.Ready ?: return
-        _state.value = s.copy(query = q)
-    }
+    /** The current lesson's phrases. No filter: per-lesson search was removed by product rule. */
+    fun visible(s: LanguageUiState.Ready): List<Phrase> = s.phrases.filter { it.theme == s.theme }
 
     /** Step within a lesson, stopping at the ends — a phrasebook stepper should not wrap. */
     fun next() {
@@ -110,7 +107,7 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
         val n = if (phraseId != null) {
             list.indexOfFirst { it.id == phraseId }.coerceAtLeast(0).coerceIn(0, list.size - 1)
         } else s.index.coerceIn(0, list.size - 1)
-        _state.value = s.copy(theme = theme, index = n, query = "")
+        _state.value = s.copy(theme = theme, index = n)
         viewModelScope.launch {
             repo.markVisited(lang, theme)
             repo.savePosition(lang, theme, n)
@@ -126,9 +123,6 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
             _state.value = current.copy(starred = updated)
         }
     }
-
-    fun visible(s: LanguageUiState.Ready): List<Phrase> =
-        s.phrases.filter { it.theme == s.theme && (s.query.isBlank() || it.english.contains(s.query, true) || it.romanization.contains(s.query, true) || it.youSay.contains(s.query, true)) }
 
     fun acknowledgeSound() {
         viewModelScope.launch {

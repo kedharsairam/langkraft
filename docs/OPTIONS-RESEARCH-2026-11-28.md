@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT CURRENT STATE.** Written for an earlier revision of the app. Do not treat its claims as live; verify against source and `data/shared-kb/langkraft/improvement-plan-2026-11-29.md`.
+
 # LangKraft Options screen — research and expert recommendation (2026-11-28)
 
 Research only. No code changed. Question: what useful things can go on the Options screen,

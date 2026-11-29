@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT CURRENT STATE.** Written for an earlier revision of the app. Do not treat its claims as live; verify against source and `data/shared-kb/langkraft/improvement-plan-2026-11-29.md`.
+
 # LangKraft — Apple-language redesign proposal
 
 **Status: APPROVED 2026-11-27 and FULLY IMPLEMENTED, including all five polish items.

@@ -50,6 +50,12 @@ fun SearchScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var focused by remember { mutableStateOf(false) }
+    // rememberSaveable keeps the text through process death but not the results. Restore them.
+    LaunchedEffect(Unit) {
+        if (query.isNotBlank() && vm.state.value is com.kedharsairam.langkraft.presentation.viewmodels.SearchUiState.Idle) {
+            vm.search(query)
+        }
+    }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
 

@@ -229,6 +229,7 @@ fun LangKraftNav(onExit: () -> Unit) {
                     onCredits = { nav.navigate(Credits) },
                     onExit = { confirmExit = true },
                     onPrivacy = { nav.navigate(com.kedharsairam.langkraft.navigation.Privacy) },
+                    onResetBriefings = { briefingDismissed = emptySet() },
                     onOpenUrl = { url ->
                         try {
                             navContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,

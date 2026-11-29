@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT CURRENT STATE.** Written for an earlier revision of the app. Do not treat its claims as live; verify against source and `data/shared-kb/langkraft/improvement-plan-2026-11-29.md`.
+
 # LangKraft — full verification and scored audit (2026-11-28)
 
 Requested by Kedhar: "full testing … from code to every single pixel … and rate this app

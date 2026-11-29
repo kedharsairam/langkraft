@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT CURRENT STATE.** Written for an earlier revision of the app. Do not treat its claims as live; verify against source and `data/shared-kb/langkraft/improvement-plan-2026-11-29.md`.
+
 # LangKraft visual spec — v4 "dark navy" (2026-11-24)
 
 Supersedes `VISUAL-V3.md`. This is the shipped direction as of 2.0.0. It came from

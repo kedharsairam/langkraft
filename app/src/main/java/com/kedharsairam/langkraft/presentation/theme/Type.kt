@@ -50,9 +50,6 @@ val LgYouSay = TextStyle(fontFamily = KraftFonts.Serif, fontSize = 26.sp, lineHe
 /** Compact pronunciation for dense lists and grids — the only allowed size variant. */
 val LgYouSayCompact = LgYouSay.copy(fontSize = 20.sp, lineHeight = 26.sp)
 
-/** The wordmark — serif, like the phrase hero. */
-val LgWordmark = TextStyle(fontFamily = KraftFonts.Serif, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
-
 // Type aliases used across screens. Existing screens inherit the new system without a big-bang rewrite;
 // each screen is then converted to the named tokens during its own redesign pass.
 val LangTypography = Typography(
@@ -69,10 +66,3 @@ val LangTypography = Typography(
 
 val YouSayStyle: TextStyle = LgYouSay
 val RomanizationStyle: TextStyle = LgRomanization
-
-object PhraseSizes {
-    val English = 17.sp
-    val Romanization = 36.sp
-    val YouSay = 26.sp
-    val Meta = 13.sp
-}

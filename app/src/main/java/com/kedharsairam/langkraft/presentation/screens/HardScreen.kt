@@ -44,15 +44,9 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
     val hardHaptics = rememberKraftHaptics()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
-    var reviewing by rememberSaveable { mutableStateOf(false) }
-    var reviewQueue by rememberSaveable { mutableStateOf<List<String>>(emptyList()) } // phrase IDs
-    var reviewPos by rememberSaveable { mutableStateOf(0) }
     ReloadOnResume { vm.refresh() }
 
-    BackHandler {
-        if (reviewing) { reviewing = false; selected = null }
-        else if (selected != null) selected = null else onBack()
-    }
+    BackHandler { if (selected != null) selected = null else onBack() }
 
     val ready = state as? HardUiState.Ready
     val size = ready?.phrases?.size ?: 0
@@ -63,10 +57,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
     Column(Modifier.fillMaxSize().background(C.Ground).padding(horizontal = Spacing.Screen)) {
         KTopBar(
             title,
-            onBack = {
-                if (reviewing) { reviewing = false; selected = null }
-                else if (selected != null) selected = null else onBack()
-            },
+            onBack = { if (selected != null) selected = null else onBack() },
             actions = if (entry != null) {
                 {
                     StarToggle(isStarred = true, onClick = {
@@ -74,14 +65,6 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
                         selected = null
                     })
                 }
-            } else if (!reviewing && (ready?.phrases?.isNotEmpty() == true)) {
-                { Text("Review", style = LgFootnote, color = C.Accent,
-                    modifier = Modifier.heightIn(min = Spacing.MinTap).kraftClick {
-                        hardHaptics.tick()
-                        reviewQueue = ready?.reviewQueue ?: emptyList()
-                        reviewPos = 0
-                        reviewing = reviewQueue.isNotEmpty()
-                    }) }
             } else null
         )
         Spacer(Modifier.height(Spacing.S))
@@ -96,45 +79,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
             }
             is HardUiState.Failed -> Text("Could not load hard pile.", style = LgBody, color = C.Muted)
             is HardUiState.Ready -> {
-                if (reviewing && reviewQueue.isNotEmpty()) {
-                    // Read-and-repeat queue: no scores, no streaks. Tag how well you know it.
-                    val key = reviewQueue[reviewPos.coerceIn(0, reviewQueue.lastIndex)]
-                    val parts = key.split("|", limit = 2)
-                    val phrase = s.phrases.firstOrNull { it.lang == parts[0] && it.phrase.id == parts[1] }
-                    if (phrase != null) {
-                        Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(com.kedharsairam.langkraft.domain.progressLabel(reviewPos + 1, reviewQueue.size),
-                                style = LgFootnote, color = C.Accent)
-                            Spacer(Modifier.height(Spacing.M))
-                            Text(phrase.phrase.romanization, style = LgRomanization, color = C.Ink,
-                                modifier = Modifier.padding(horizontal = Spacing.Screen))
-                            Spacer(Modifier.height(Spacing.Xs))
-                            Text(phrase.phrase.youSay.replace("-", "-\u200B"), style = LgYouSay, color = C.Accent,
-                                modifier = Modifier.padding(horizontal = Spacing.Screen))
-                            Spacer(Modifier.height(Spacing.Xl))
-                            Text("How well do you know this?", style = LgSubhead, color = C.Muted)
-                            Spacer(Modifier.height(Spacing.S))
-                            Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen),
-                                horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
-                                listOf("Again", "Steady", "Easy").forEach { level ->
-                                    Box(Modifier.weight(1f).heightIn(min = Spacing.MinTarget)
-                                        .kraftPanel().kraftClick {
-                                            hardHaptics.tick()
-                                            vm.tagConfidence(phrase.lang, phrase.phrase.id, level)
-                                            reviewPos = (reviewPos + 1) % reviewQueue.size
-                                        }, Alignment.Center) {
-                                        Text(level, style = LgHeadline, color = C.Accent)
-                                    }
-                                }
-                            }
-                            Spacer(Modifier.height(Spacing.M))
-                            Text("Done", style = LgFootnote, color = C.Muted,
-                                modifier = Modifier.heightIn(min = Spacing.MinTap)
-                                    .kraftClick { reviewing = false })
-                        }
-                    }
-                } else if (entry != null) {
+                if (entry != null) {
                     // Detail — cycles only the starred pile, clamped at both ends.
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                         Spacer(Modifier.height(Spacing.S))

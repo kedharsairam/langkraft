@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.kedharsairam.langkraft.data.UserStateRepository
 import com.kedharsairam.langkraft.data.UpdateRepository
 import com.kedharsairam.langkraft.data.AppUpdateInfo
+import com.kedharsairam.langkraft.data.UpdateCheckResult
 import com.kedharsairam.langkraft.domain.DomainResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,15 +19,16 @@ data class OptionsUiState(
     val ackedCount: Int = 0,
     val checking: Boolean = false,
     val update: AppUpdateInfo? = null,
-    val upToDate: Boolean = false,
-    val updateFailed: Boolean = false
+    val noUpdate: Boolean = false,
+    val noAsset: Boolean = false,
+    val failure: UpdateCheckResult.Failure.Kind? = null
 )
 
 /** Live on-device data plus an opt-in GitHub update check. No invented numbers. */
 class OptionsViewModel(app: Application) : AndroidViewModel(app) {
     private val application = app
     private val repo = UserStateRepository(app)
-    private val updateRepo = UpdateRepository()
+    private val updateRepo = UpdateRepository(repo)
     private val _state = MutableStateFlow(OptionsUiState())
     val state: StateFlow<OptionsUiState> = _state.asStateFlow()
 
@@ -51,14 +53,14 @@ class OptionsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun checkForUpdates() {
-        _state.value = _state.value.copy(checking = true, updateFailed = false, upToDate = false)
+        _state.value = _state.value.copy(checking = true, update = null,
+            noUpdate = false, noAsset = false, failure = null)
         viewModelScope.launch {
-            val result = updateRepo.latestRelease()
-            result.onSuccess { info ->
-                _state.value = _state.value.copy(checking = false,
-                    update = info, upToDate = info == null)
-            }.onFailure {
-                _state.value = _state.value.copy(checking = false, updateFailed = true)
+            _state.value = when (val result = updateRepo.latestRelease()) {
+                is UpdateCheckResult.Available -> _state.value.copy(checking = false, update = result.info)
+                UpdateCheckResult.NoUpdate -> _state.value.copy(checking = false, noUpdate = true)
+                UpdateCheckResult.NoAsset -> _state.value.copy(checking = false, noAsset = true)
+                is UpdateCheckResult.Failure -> _state.value.copy(checking = false, failure = result.kind)
             }
         }
     }

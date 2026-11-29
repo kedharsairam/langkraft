@@ -10,8 +10,10 @@ import android.content.Context
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
-class UserStateRepository(private val context: Context) {
+class UserStateRepository(private val context: Context) : UpdateCacheStore {
     fun position(lang: String, theme: Int): Flow<Int> =
         context.userDataStore.data.map { it[Key.pos(lang, theme)]?.toIntOrNull() ?: 0 }
 
@@ -93,13 +95,15 @@ class UserStateRepository(private val context: Context) {
         context.userDataStore.edit { it[Key.haptics] = enabled }
     }
 
-    /** Confidence tags for the Hard review queue — no scores, just again/steady/easy. */
-    fun confidence(lang: String, phraseId: String): Flow<String?> = context.userDataStore.data.map {
-        it[Key.conf(lang, phraseId)]
-    }
+    private val updateJson = Json { ignoreUnknownKeys = true }
 
-    suspend fun setConfidence(lang: String, phraseId: String, level: String) {
-        context.userDataStore.edit { it[Key.conf(lang, phraseId)] = level }
+    override suspend fun read(): UpdateCache? =
+        context.userDataStore.data.map { it[Key.updateCache] }.first()?.let {
+            runCatching { updateJson.decodeFromString<UpdateCache>(it) }.getOrNull()
+        }
+
+    override suspend fun write(cache: UpdateCache) {
+        context.userDataStore.edit { it[Key.updateCache] = updateJson.encodeToString(cache) }
     }
 
     /** Reset only the sound-check acknowledgements — nothing else in the store is touched. */
@@ -115,9 +119,9 @@ private object Key {
     fun pos(lang: String, theme: Int) = stringPreferencesKey("pos_${lang}_t$theme")
     fun visited(lang: String) = stringSetPreferencesKey("visited_$lang")
     fun star(lang: String) = stringSetPreferencesKey("star_$lang")
-    fun conf(lang: String, phraseId: String) = stringPreferencesKey("conf_${lang}_$phraseId")
     val lastLang = stringPreferencesKey("last_lang")
     val reduceMotion = androidx.datastore.preferences.core.booleanPreferencesKey("reduce_motion")
     val haptics = androidx.datastore.preferences.core.booleanPreferencesKey("haptics")
+    val updateCache = stringPreferencesKey("update_cache")
     fun soundAck(lang: String) = stringPreferencesKey("ack_$lang")
 }

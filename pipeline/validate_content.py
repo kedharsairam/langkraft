@@ -12,6 +12,61 @@ EXPECTED_LESSONS = {1,2,8,9,10,11,12,52,56,57,58,70,71,74,75,76,78,79,81,82,84,8
 MIN_ROWS, MAX_ROWS = 450, 470
 ALLOWED_SOURCE = re.compile(r'^(Wikivoyage: |LangKraft authored)')
 
+# Cross-field consistency. Shape checks alone let a pasted-in field ship: a row whose
+# youSay is one chunk while its romanization has three words, or whose romanization is
+# one word while both english and youSay are full phrases. Waivers are reviewed cases
+# where the short side is correct (placeholders, single-word phrases); every entry must
+# carry a reason. Adding a row here is a claim about that row, not about the rule.
+SHORT_YOU_SAY_WAIVED = {
+    "ara-397": "short pronunciation is correct for this phrase",
+    "cmn-007": "name placeholder ___ in both fields",
+    "cmn-330": "X-ray is a two-syllable loan in Mandarin",
+    "tha-007": "name placeholder ______ in both fields",
+}
+SHORT_ROMANIZATION_WAIVED = {
+    "fas-014": "single-word greeting",
+    "fra-014": "single-word greeting",
+    "fra-407": "single-word imperative phrase",
+    "jpn-014": "single-word greeting",
+    "jpn-128": "single-word verb phrase",
+    "kor-101": "single-word verb phrase",
+    "kor-124": "single-word question",
+    "kor-264": "single-word question",
+    "swh-024": "single-word question",
+    "swh-107": "single-word verb",
+    "swh-108": "single-word verb phrase",
+    "swh-217": "single-word verb phrase",
+    "swh-400": "single-word verb phrase",
+    "tur-010": "single-word question",
+    "tur-107": "single-word verb",
+    "tur-163": "single-word verb phrase",
+    "tur-288": "single-word noun (döküntü)",
+    "tur-304": "single-word verb",
+}
+# Reviewed corrections from 2026-11-29. Guard against a future bad fix restoring them.
+CORRECTED_2026_11_29 = {
+    "spa-169": ("youSay", "SOHY-ah-LEHR-gee-koh-AH-VAH-ryohs-ah-lee-MEHN-tohs"),
+    "ita-383": ("english", "Do you have a room available?"),
+    "fra-363": ("youSay", "PWEE-zhuh-VWAHR-VOH-truh-ay-tee-KEHT-SEEL-VOO-PLEH"),
+    "swh-397": ("youSay", "nee-ngeh-PEH-ndah-koo-KAH-hah-PAH"),
+    "tur-337": ("romanization", "Göç"),
+    "tur-166": ("romanization", "Kuruyemişe alerjim var"),
+    "tur-288": ("youSay", "dö-KÜN-tü"),
+    "vie-403": ("youSay", "ban-vwee-long-goy-zoop-toy-moht-cheehk-tak-see-duhrok-KOHNG"),
+    "vie-404": ("youSay", "toy-koh-theh-dohn-tak-see-uh-DOW"),
+    "vie-405": ("youSay", "toy-kan-moht-seh-tak-SEE"),
+    "vie-449": ("youSay", "toy-kohng-kan-sehm-TEE-vee"),
+    "ind-266": ("romanization", "Apakah anda perawatnya?"),
+    "ind-269": ("romanization", "Dapatkah anda mengganti ini segera?"),
+    "por-110": ("romanization", "Onde fica o provador?"),
+    "por-339": ("youSay", "doh-koo-MEHN-toh-DEH-ee-dehn-tee-fee-kah-SOWN"),
+    "spa-132": ("youSay", "MEH-loh-PWEH-deh-ah-pah-TAHR"),
+    "spa-330": ("romanization", "Libre de impuestos"),
+    "swh-110": ("romanization", "Naweza kujaribu?"),
+    "swh-111": ("romanization", "Wapi chumba cha kubadilisha nguo?"),
+    "swh-349": ("romanization", "Sanduku"),
+}
+
 
 def _walk_strings(obj):
     if isinstance(obj, str):
@@ -85,6 +140,20 @@ def validate(code):
             errors.append(f"row {i}: youSay has no CAPS stress")
         if not re.fullmatch(r"[A-Za-zÀ-ɏ'’.\- ]+", ys):
             errors.append(f"row {i}: youSay has unexpected characters")
+        # Cross-field consistency: catch a field pasted from a different row.
+        chunks = [c for c in re.split(r"[- ]+", ys) if c]
+        roman_words = str(r.get("romanization", "")).split()
+        english_words = str(r.get("english", "")).split()
+        rid = str(r.get("id", ""))
+        if len(chunks) <= 2 and len(roman_words) >= 3 and rid not in SHORT_YOU_SAY_WAIVED:
+            errors.append(f"row {i}: youSay has {len(chunks)} chunk(s) for a {len(roman_words)}-word romanization")
+        if (len(roman_words) <= 1 and len(english_words) >= 4 and len(chunks) >= 3
+                and rid not in SHORT_ROMANIZATION_WAIVED):
+            errors.append(f"row {i}: one-word romanization for a full english prompt and youSay")
+        if rid in CORRECTED_2026_11_29:
+            field, expected = CORRECTED_2026_11_29[rid]
+            if str(r.get(field, "")) != expected:
+                errors.append(f"row {i}: {field} regressed from the reviewed 2026-11-29 correction")
         # No target-language script may be shown anywhere in the app. Telugu is allowed
         # only as a sound reference. Check EVERY displayed field, including soundTip and
         # note — a script leak in a tip is still a script leak the user can see.

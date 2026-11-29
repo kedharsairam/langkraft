@@ -46,6 +46,12 @@ done
 
 Release signing uses a local, gitignored `keystore.properties`.
 
+## Licence
+
+Code: MIT (`LICENSE`). Bundled phrase content: Wikivoyage sources under CC BY-SA 4.0 plus
+original writing; see `app/src/main/assets/ATTRIBUTION.txt` for sources and terms. Bundled
+fonts are under SIL OFL 1.1 and icons under MIT.
+
 ## Content
 
 Credits and sources are in `app/src/main/assets/ATTRIBUTION.txt`.

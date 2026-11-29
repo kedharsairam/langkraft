@@ -3,7 +3,7 @@ package com.kedharsairam.langkraft.presentation.theme
 import androidx.compose.ui.graphics.Color
 
 // Dark-navy editorial system. One ground, one ink, one gold accent.
-// Contrast: Ink 15.8:1 on Ground; Muted 7.1:1 on Ground; Accent 9.4:1 on Ground.
+// Measured 2026-11-29: Ink 16.63:1, Muted 7.78:1, Accent 10.22:1 on Ground.
 interface KraftPalette {
     val Ground: Color; val Surface: Color; val SurfaceAlt: Color; val Ink: Color
     val Muted: Color; val Accent: Color; val Border: Color; val Destructive: Color
@@ -28,7 +28,7 @@ object LangColors : KraftPalette {
         override val Surface = Color(0xFF0A1220)
         override val SurfaceAlt = Color(0xFF1B2C48)
         override val Ink = Color(0xFFFFFFFF)
-        override val Muted = Color(0xFFC5D2E6)   // 11.5:1 on black
+        override val Muted = Color(0xFFC5D2E6)   // 13.74:1 on black
         override val Accent = Color(0xFFFFD08A)  // brighter gold
         override val Border = Color(0xFF5B7396)  // visibly lighter separator
         override val Destructive = Color(0xFFFF6B5E)

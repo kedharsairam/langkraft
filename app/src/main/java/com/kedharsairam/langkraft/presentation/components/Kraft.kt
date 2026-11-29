@@ -113,14 +113,6 @@ fun KLabel(text: String, modifier: Modifier = Modifier, color: Color? = null, al
     Text(text, style = LgFootnote, color = color ?: C.Muted, modifier = modifier, textAlign = align, maxLines = 1)
 }
 
-/** Serif section heading. */
-@Composable
-fun KSection(title: String, modifier: Modifier = Modifier) {
-    val C = LocalPalette.current
-    Text(title, style = LangTypography.titleMedium, color = C.Ink,
-        modifier = modifier.semantics { heading() })
-}
-
 /** Numbered ledger row — used in lists of lessons/languages. */
 @Composable
 fun LedgerRow(
@@ -232,30 +224,6 @@ fun KTopBar(
     }
 }
 
-/** Faint dotted world-map texture drawn behind brand screens — no image asset. */
-@Composable
-fun Modifier.worldMapDots(): Modifier {
-    val C = LocalPalette.current
-    return this.drawBehind {
-    val step = 22.dp.toPx()
-    val r = 1.3.dp.toPx()
-    var x = step / 2
-    var row = 0
-    while (x < size.width) {
-        var y = step / 2
-        var col = 0
-        while (y < size.height) {
-            // uneven density reads as continents rather than a flat grid
-            if ((row * 7 + col * 3) % 5 != 0) {
-                drawCircle(C.Accent.copy(alpha = 0.07f), radius = r, center = Offset(x, y))
-            }
-            y += step; col++
-        }
-        x += step; row++
-    }
-    }
-}
-
 /** The LangKraft brand mark — the BookCompass, shared with the launcher icon. */
 @Composable
 fun BrandMark(size: Dp = 64.dp, alpha: Float = 1f) {
@@ -265,20 +233,6 @@ fun BrandMark(size: Dp = 64.dp, alpha: Float = 1f) {
         contentDescription = null,
         modifier = Modifier.size(size).alpha(alpha)
     )
-}
-
-/** Editorial section head: gold rule, caps label, optional count. */
-@Composable
-fun SignalSection(title: String, count: Int? = null) {
-    val C = LocalPalette.current
-    Box(Modifier.fillMaxWidth().height(2.dp).background(C.Accent))
-    Spacer(Modifier.height(Spacing.S))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title.uppercase(), style = LgFootnote.copy(color = C.Accent),
-            modifier = Modifier.weight(1f), maxLines = 1)
-        if (count != null) KLabel("$count", color = C.Accent)
-    }
-    Spacer(Modifier.height(Spacing.Xs))
 }
 
 /** The lesson phrase: hero text straight on the ground, tip and note with icons. */
@@ -411,13 +365,6 @@ fun StarToggle(isStarred: Boolean, onClick: () -> Unit, modifier: Modifier = Mod
 fun KActionButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val C = LocalPalette.current
     KButtonBase(text, onClick, modifier, C.SurfaceAlt, C.Accent, border = true)
-}
-
-/** Destructive action — the only place system red appears. */
-@Composable
-fun KDestructiveButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val C = LocalPalette.current
-    KButtonBase(text, onClick, modifier, C.Destructive, C.Ink, border = false)
 }
 
 /** A filled, rounded navigation button with press feedback; dims when disabled. */

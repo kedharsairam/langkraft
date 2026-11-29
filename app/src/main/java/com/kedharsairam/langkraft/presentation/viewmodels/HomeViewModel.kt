@@ -21,7 +21,9 @@ sealed interface HomeUiState {
     data object Loading : HomeUiState
     data class Ready(
         val languages: List<LanguageInfo>,
-        val phraseCounts: Map<String, Int> = emptyMap()
+        val phraseCounts: Map<String, Int> = emptyMap(),
+        val lastLang: LanguageInfo? = null,
+        val visitedCounts: Map<String, Int> = emptyMap()
     ) : HomeUiState
     data class Failed(val reason: ErrorReason) : HomeUiState
 }
@@ -51,14 +53,17 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             // Only the verified catalogue count is needed on Home; reading all 19 JSONLs
             // just for counts cost ~1.5s on cold start, so content is parsed on demand.
             val phraseCounts = langs.associate { it.code to it.kitTotal }
-            _state.value = HomeUiState.Ready(langs, phraseCounts)
+            val lastCode = repo.lastLang().first()
+            val lastLang = langs.firstOrNull { it.code == lastCode }
+            val visitedCounts = langs.associate { it.code to repo.visited(it.code).first().size }
+            _state.value = HomeUiState.Ready(langs, phraseCounts, lastLang, visitedCounts)
         }
     }
 }
 
 sealed interface HardUiState {
     data object Loading : HardUiState
-    data class Ready(val phrases: List<HardEntry>, val reviewQueue: List<String> = emptyList()) : HardUiState
+    data class Ready(val phrases: List<HardEntry>) : HardUiState
     data class Failed(val reason: ErrorReason) : HardUiState
 }
 
@@ -94,8 +99,7 @@ class HardViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 all += phrases.filter { it.id in ids }.map { HardEntry(it, code, names[code] ?: code.uppercase()) }
             }
-            val ordered = reviewOrder(all).map { "${it.lang}|${it.phrase.id}" }
-            _state.value = HardUiState.Ready(all, ordered)
+            _state.value = HardUiState.Ready(all)
         }
     }
 
@@ -116,16 +120,6 @@ class HardViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Order the pile so phrases tagged "again" come first, then steady, then easy. */
-    suspend fun reviewOrder(entries: List<HardEntry>): List<HardEntry> {
-        val rank = mapOf("again" to 0, "steady" to 1, "easy" to 2)
-        val levels = entries.associate { it to repo.confidence(it.lang, it.phrase.id).first() }
-        return entries.sortedWith(compareBy<HardEntry> { rank[levels[it]] ?: 1 }.thenBy { it.phrase.id })
-    }
-
-    fun tagConfidence(lang: String, phraseId: String, level: String) {
-        viewModelScope.launch { repo.setConfidence(lang, phraseId, level) }
-    }
 }
 
 sealed interface SearchUiState {

@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT CURRENT STATE.** Written for an earlier revision of the app. Do not treat its claims as live; verify against source and `data/shared-kb/langkraft/improvement-plan-2026-11-29.md`.
+
 # LangKraft visual audit and proposed design — 2026-11-23
 
 Audited every screen in code and on a Realme RMX3998 (1080x2400). Against the locked

@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT CURRENT STATE.** Written for an earlier revision of the app. Do not treat its claims as live; verify against source and `data/shared-kb/langkraft/improvement-plan-2026-11-29.md`.
+
 > **SUPERSEDED IN PRACTICE (2026-11-28).** The locked brief is preserved as history.
 > Kedhar subsequently approved: one-phrase lessons with a stepper, Options/Guide/Credits/
 > NumbersPicker screens, Inter-only UI type, and a confidence-tagged Hard review mode.

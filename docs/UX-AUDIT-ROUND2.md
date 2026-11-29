@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT CURRENT STATE.** Written for an earlier revision of the app. Do not treat its claims as live; verify against source and `data/shared-kb/langkraft/improvement-plan-2026-11-29.md`.
+
 # LangKraft UX/content audit — round 2 (2026-11-23)
 
 A careful pass over every screen and interaction after the visual redesign. Nothing changed.

@@ -85,6 +85,7 @@ fun OptionsScreen(
     onExit: () -> Unit,
     onPrivacy: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    onResetBriefings: () -> Unit,
     vm: OptionsViewModel = viewModel(),
     prefs: PreferencesViewModel = viewModel()
 ) {
@@ -93,6 +94,7 @@ fun OptionsScreen(
     val prefState by prefs.state.collectAsStateWithLifecycle()
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     val optionsHaptics = rememberKraftHaptics()
+    ReloadOnResume { vm.refresh() }
 
     Column(Modifier.fillMaxSize().background(C.Ground)) {
         KTopBar("Options")
@@ -155,8 +157,19 @@ fun OptionsScreen(
                         subtitle = when {
                             state.checking -> "Checking…"
                             state.update != null -> "Update available"
-                            state.upToDate -> "Up to date"
-                            state.updateFailed -> "Check failed. Try again."
+                            state.noUpdate -> "Up to date"
+                            state.noAsset -> "Release found, but no APK attached"
+                            state.failure != null -> when (state.failure) {
+                                com.kedharsairam.langkraft.data.UpdateCheckResult.Failure.Kind.OFFLINE ->
+                                    "Offline — the app works without this check"
+                                com.kedharsairam.langkraft.data.UpdateCheckResult.Failure.Kind.RATE_LIMITED ->
+                                    "GitHub rate limit — try again later"
+                                com.kedharsairam.langkraft.data.UpdateCheckResult.Failure.Kind.SERVER ->
+                                    "GitHub unavailable — try again later"
+                                com.kedharsairam.langkraft.data.UpdateCheckResult.Failure.Kind.MALFORMED ->
+                                    "Unexpected release data"
+                                else -> "Check failed. Try again."
+                            }
                             else -> "Check GitHub for a newer version"
                         },
                         trailing = {
@@ -245,7 +258,12 @@ fun OptionsScreen(
             text = { Text("The pre-flight briefings will appear again for every language. " +
                 "Nothing else is changed.", style = LgBody, color = C.Muted) },
             confirmButton = {
-                TextButton(onClick = { optionsHaptics.firm(); vm.resetSoundChecks(); confirmReset = false }) {
+                TextButton(onClick = {
+                    optionsHaptics.firm()
+                    vm.resetSoundChecks()
+                    onResetBriefings()
+                    confirmReset = false
+                }) {
                     Text("Reset")
                 }
             },

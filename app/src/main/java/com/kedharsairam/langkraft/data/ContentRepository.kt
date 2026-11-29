@@ -42,12 +42,6 @@ class ContentRepository(private val context: Context) {
         }
     }
 
-    suspend fun allPhrases(codes: List<String>): Map<String, List<Phrase>> = withContext(Dispatchers.IO) {
-        codes.associateWith { code ->
-            (phrases(code) as? DomainResult.Success)?.data ?: emptyList()
-        }
-    }
-
     suspend fun soundCheck(lang: String): DomainResult<SoundCheck?> = withContext(Dispatchers.IO) {
         mutex.withLock {
             soundChecks[lang] ?: try {

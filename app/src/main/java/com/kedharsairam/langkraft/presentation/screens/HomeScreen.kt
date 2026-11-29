@@ -80,6 +80,16 @@ fun HomeScreen(
                         Text("No languages available.", style = LgBody, color = C.Muted)
                     }
                 } else LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                    if (s.lastLang != null) {
+                        val last = s.lastLang!!
+                        item { PlainSectionHeader("Continue where you left off", 1) }
+                        item {
+                            SignalLanguageRow(last.name,
+                                "${s.visitedCounts[last.code] ?: 0}/35 lessons opened",
+                                showDivider = false) { onLang(last.code) }
+                            Spacer(Modifier.height(Spacing.M))
+                        }
+                    }
                     item { PlainSectionHeader("Ready", committed.size) }
                     itemsIndexed(committed, key = { _, info -> info.code }) { i, info ->
                         SignalLanguageRow(info.name, "${s.phraseCounts[info.code] ?: 0}",
