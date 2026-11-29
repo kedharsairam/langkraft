@@ -41,6 +41,7 @@ import com.kedharsairam.langkraft.presentation.components.LangBottomBar
 import com.kedharsairam.langkraft.presentation.components.LangTab
 import com.kedharsairam.langkraft.presentation.screens.OptionsScreen
 import com.kedharsairam.langkraft.presentation.screens.NumbersPickerScreen
+import com.kedharsairam.langkraft.presentation.screens.EmergencyScreen
 import com.kedharsairam.langkraft.presentation.screens.GuideScreen
 import com.kedharsairam.langkraft.presentation.screens.PrivacyScreen
 import com.kedharsairam.langkraft.presentation.screens.CreditsScreen
@@ -179,6 +180,7 @@ fun LangKraftNav(onExit: () -> Unit) {
                 HomeScreen(
                     onLang = { code -> nav.navigate(Language(code)) },
                     onAbout = { nav.openTab(Options) },
+                    onEmergency = { nav.navigate(com.kedharsairam.langkraft.navigation.Emergency) },
                     showBrand = !wide
                 )
             }
@@ -243,6 +245,9 @@ fun LangKraftNav(onExit: () -> Unit) {
             }
             composable<Guide> {
                 GuideScreen(onBack = { nav.popBackStack() })
+            }
+            composable<com.kedharsairam.langkraft.navigation.Emergency> {
+                EmergencyScreen(onBack = { nav.popBackStack() })
             }
             composable<com.kedharsairam.langkraft.navigation.Privacy> {
                 PrivacyScreen(onBack = { nav.popBackStack() })

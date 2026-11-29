@@ -1,0 +1,1518 @@
+{
+  "prompts": [
+    "It is an emergency",
+    "Help",
+    "Help me",
+    "Could you please call a doctor?",
+    "I need to see a doctor",
+    "I have an allergy",
+    "I don't understand",
+    "Fire",
+    "Police",
+    "I need the police",
+    "I am lost"
+  ],
+  "languages": {
+    "spa": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Es una emergencia",
+        "youSay": "EHS-OO-nah-eh-mehr-GEHN-syah",
+        "soundTip": "z/c = s in Latin America; g = throaty H",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Ayuda",
+        "youSay": "AHYOO-dah",
+        "soundTip": "Vowels short and pure, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Ayúdame",
+        "youSay": "AHYOO-dah-meh",
+        "soundTip": "Vowels short and pure, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "¿Podría llamar a un médico, por favor?",
+        "youSay": "poh-DREE-ah-yah-MAHR-AH-OON-MEH-dee-koh-POHR-fah-BOHR",
+        "soundTip": "ll = y in year",
+        "note": ""
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Necesito ver a un médico",
+        "youSay": "neh-seh-SEE-toh-BEHR-AH-OON-MEH-dee-koh",
+        "soundTip": "z/c = s in Latin America; v sounds like b",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Tengo una alergia",
+        "youSay": "TEHN-goh-OO-nah-ah-LEHR-gyah",
+        "soundTip": "g = throaty H",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "No entiendo",
+        "youSay": "NOH-ehn-TYEHN-doh",
+        "soundTip": "Vowels short and pure, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "¡Fuego!",
+        "youSay": "EHL-FWEH-goh",
+        "soundTip": "Vowels short and pure, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "La policía",
+        "youSay": "LAH-poh-lee-SEE-ah",
+        "soundTip": "Vowels short and pure, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Necesito a la policía",
+        "youSay": "neh-seh-SEE-toh-AH-LAH-poh-lee-SEE-ah",
+        "soundTip": "z/c = s in Latin America",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Estoy perdido",
+        "youSay": "ehs-TOHY-pehr-DEE-doh",
+        "soundTip": "Vowels short and pure, like Telugu.",
+        "note": ""
+      }
+    ],
+    "ind": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Ini keadaan darurat",
+        "youSay": "EE-nee-KUHAH-dahahn-dah-ROO-raht",
+        "soundTip": "Every letter is pronounced; vowels stay short.",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Tolong",
+        "youSay": "TO-long",
+        "soundTip": "ng like sing, no hard g",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Tolonglah saya",
+        "youSay": "toh-LOHNG-lahh-SAH-yah",
+        "soundTip": "ng like sing, no hard g",
+        "note": "Polite form."
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Bisa tolong memanggil dokter?",
+        "youSay": "BEE-sah-TO-long-muh-MAH-nggeel-DOH-tuhr",
+        "soundTip": "ng like sing, no hard g",
+        "note": ""
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Saya perlu ke dokter",
+        "youSay": "SAH-yah-PUHR-loo-kuh-DOH-tuhr",
+        "soundTip": "Every letter is pronounced; vowels stay short.",
+        "note": "Polite form."
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Saya memiliki alergi",
+        "youSay": "SAH-yah-muh-mee-LEE-kee-ah-LUHR-gee",
+        "soundTip": "Every letter is pronounced; vowels stay short.",
+        "note": "Polite form."
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Saya tidak mengerti",
+        "youSay": "SAH-yah-TEE-dah-muhn-GUHR-tee",
+        "soundTip": "ng like sing, no hard g",
+        "note": "Polite form."
+      },
+      {
+        "english": "Fire",
+        "romanization": "Kebakaran",
+        "youSay": "kuh-bah-KAH-rahn",
+        "soundTip": "Every letter is pronounced; vowels stay short.",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "Polisi",
+        "youSay": "po-LEE-see",
+        "soundTip": "Every letter is pronounced; vowels stay short.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Saya membutuhkan polisi",
+        "youSay": "SAH-yah-muhm-boo-TOOH-kahn-po-LEE-see",
+        "soundTip": "Every letter is pronounced; vowels stay short.",
+        "note": "Polite form."
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Saya tersesat",
+        "youSay": "SAH-yah-tuhr-SUH-saht",
+        "soundTip": "Every letter is pronounced; vowels stay short.",
+        "note": "Polite form."
+      }
+    ],
+    "por": [
+      {
+        "english": "It is an emergency",
+        "romanization": "É uma emergência",
+        "youSay": "EH-OO-mah-eh-mehr-GEHN-see-ah",
+        "soundTip": "ç / c before e,i = s",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Socorro",
+        "youSay": "soh-KOH-hoh",
+        "soundTip": "rr and initial r = throaty h in Brazil; single r = tap like Telugu ర",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Me ajude",
+        "youSay": "MEH-ah-ZHOO-deh",
+        "soundTip": "j / g before e,i = zh in measure",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Você pode chamar um médico?",
+        "youSay": "voh-SEH-POH-deh-shah-MAHR-OOM-MEH-dee-koh",
+        "soundTip": "ão = nasal 'own', ã = nasal 'ahn' — air through the nose; ch = sh in ship",
+        "note": "Polite você form."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Eu preciso consultar um médico",
+        "youSay": "EH-OO-preh-SEE-zoh-kohn-sool-TAHR-OOM-MEH-dee-koh",
+        "soundTip": "ão = nasal 'own', ã = nasal 'ahn' — air through the nose; ç / c before e,i = s",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Eu estou com uma alergia",
+        "youSay": "EH-OO-ehs-TOH-KOHN-OO-mah-ah-LEHR-zhee-ah",
+        "soundTip": "ão = nasal 'own', ã = nasal 'ahn' — air through the nose; j / g before e,i = zh in measure",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Eu não entendi",
+        "youSay": "EH-OO-NOWN-ehn-tehn-DEE",
+        "soundTip": "ão = nasal 'own', ã = nasal 'ahn' — air through the nose",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "Fogo",
+        "youSay": "FOH-goh",
+        "soundTip": "Vowels stay pure: a=ah, e=eh, i=ee, o=oh, u=oo.",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "Polícia",
+        "youSay": "poh-LEE-see-ah",
+        "soundTip": "ç / c before e,i = s",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Eu preciso da polícia",
+        "youSay": "EH-OO-preh-SEE-zoh-DAH-poh-LEE-see-ah",
+        "soundTip": "ç / c before e,i = s",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Estou perdido",
+        "youSay": "ehs-TOH-pehr-DEE-doh",
+        "soundTip": "Vowels stay pure: a=ah, e=eh, i=ee, o=oh, u=oo.",
+        "note": ""
+      }
+    ],
+    "hin": [
+      {
+        "english": "It is an emergency",
+        "romanization": "yah ek aapat sthiti hai",
+        "youSay": "yuhh ehk ah-PAHT sthi-ti hay",
+        "soundTip": "kha/gha/tha/dha/tha/dha are aspirated, like Telugu ఖ/ఘ/థ/ధ — add a puff of air; Keep long aa/ee/oo full length, like Telugu ఆ/ీ/ూ",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "madad",
+        "youSay": "MUH-duhd",
+        "soundTip": "Short a is a light schwa, like Telugu అ; every vowel is one beat",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "meree madad keejie",
+        "youSay": "meh-ree muh-duhd KEE-ji-eh",
+        "soundTip": "Keep long aa/ee/oo full length, like Telugu ఆ/ీ/ూ",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "kyaa aap doktar ko fone kar sakate hain",
+        "youSay": "kyah ahp dok-tuhr koh phohn kuhr suh-kuh-TEH hayn",
+        "soundTip": "ta/da/na are retroflex, like Telugu ట/డ/ణ — curl the tongue tip back; kha/gha/tha/dha/tha/dha are aspirated, like Telugu ఖ/ఘ/థ/ధ — add a puff of air",
+        "note": "Polite aap form."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "mujhe ek doktar se milane kee jaroorat hai",
+        "youSay": "mu-jheh ehk dok-tuhr seh mi-luh-neh kee juh-ROO-ruht hay",
+        "soundTip": "ta/da/na are retroflex, like Telugu ట/డ/ణ — curl the tongue tip back; kha/gha/tha/dha/tha/dha are aspirated, like Telugu ఖ/ఘ/థ/ధ — add a puff of air",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "mujhe elarjee hai",
+        "youSay": "mu-jheh eh-luhr-JEE hay",
+        "soundTip": "kha/gha/tha/dha/tha/dha are aspirated, like Telugu ఖ/ఘ/థ/ధ — add a puff of air; Keep long aa/ee/oo full length, like Telugu ఆ/ీ/ూ",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "main naheen samajhataa",
+        "youSay": "mayn nuh-HEEN suh-muh-jhuh-tah",
+        "soundTip": "kha/gha/tha/dha/tha/dha are aspirated, like Telugu ఖ/ఘ/థ/ధ — add a puff of air; Keep long aa/ee/oo full length, like Telugu ఆ/ీ/ూ",
+        "note": "Masculine speaker; a woman uses -taee (-ti)."
+      },
+      {
+        "english": "Fire",
+        "romanization": "aag",
+        "youSay": "AHG",
+        "soundTip": "Short a is a light schwa, like Telugu అ; every vowel is one beat",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "pulis",
+        "youSay": "PU-lis",
+        "soundTip": "Short a is a light schwa, like Telugu అ; every vowel is one beat",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "mujhe pulis kee jaroorat hai",
+        "youSay": "mu-jheh pu-lis kee juh-ROO-ruht hay",
+        "soundTip": "kha/gha/tha/dha/tha/dha are aspirated, like Telugu ఖ/ఘ/థ/ధ — add a puff of air; Keep long aa/ee/oo full length, like Telugu ఆ/ీ/ూ",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "main raastaa bhool gayaa hoon",
+        "youSay": "mayn rahs-tah bhool guh-YAH hoon",
+        "soundTip": "kha/gha/tha/dha/tha/dha are aspirated, like Telugu ఖ/ఘ/థ/ధ — add a puff of air; Keep long aa/ee/oo full length, like Telugu ఆ/ీ/ూ",
+        "note": "Masculine speaker; a woman uses -taee (-ti)."
+      }
+    ],
+    "fra": [
+      {
+        "english": "It is an emergency",
+        "romanization": "C'est une urgence",
+        "youSay": "SEH-EWN-ewr-ZHAHNS",
+        "soundTip": "j / g before e-i = zh in measure; r is guttural, from the back of the throat",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Au secours",
+        "youSay": "OH-suh-KOOR",
+        "soundTip": "r is guttural, from the back of the throat; ou = oo in food",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Aidez-moi",
+        "youSay": "ay-DAY-MWAH",
+        "soundTip": "Stress the last syllable; keep the vowels short and pure.",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Pourriez-vous appeler un médecin, s’il vous plaît?",
+        "youSay": "poo-RYAY-VOO-ah-puh-LAY-AN-may-TSAN-SEEL-VOO-PLEH",
+        "soundTip": "r is guttural, from the back of the throat; final n is nasal — air through the nose",
+        "note": "Polite form (vous)."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Je dois voir un médecin",
+        "youSay": "zhuh-DWAH-VWAHR-AN-may-TSAN",
+        "soundTip": "j / g before e-i = zh in measure; r is guttural, from the back of the throat",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "J’ai une réaction allergique",
+        "youSay": "ZHAY-EWN-ray-ahk-SYOHN-ah-lair-ZHEEK",
+        "soundTip": "j / g before e-i = zh in measure; r is guttural, from the back of the throat",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Je ne comprends pas",
+        "youSay": "zhuh-nuh-kohm-PRAHN-PAH",
+        "soundTip": "j / g before e-i = zh in measure; r is guttural, from the back of the throat",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "Au feu",
+        "youSay": "OH-FUH",
+        "soundTip": "French u: lips say oo, tongue says ee",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "Police",
+        "youSay": "poh-LEES",
+        "soundTip": "Stress the last syllable; keep the vowels short and pure.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Appelez la police",
+        "youSay": "ah-puh-LAY-LAH-poh-LEES",
+        "soundTip": "Stress the last syllable; keep the vowels short and pure.",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Je suis perdu",
+        "youSay": "zhuh-SWEE-pair-DEW",
+        "soundTip": "j / g before e-i = zh in measure; r is guttural, from the back of the throat",
+        "note": "A woman says perdue."
+      }
+    ],
+    "ara": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Hāla Tàr’à",
+        "youSay": "HAA-la-TAR-a",
+        "soundTip": "H = a hard h from the throat (Telugu/English lack it); r is trilled, like Telugu ర",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "elHa’ūni!",
+        "youSay": "el-ha-OO-ni",
+        "soundTip": "H = a hard h from the throat (Telugu/English lack it); a marked long vowel is held about twice as long",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "sā`idnī!",
+        "youSay": "SAA-id-nee",
+        "soundTip": "` (ayn) = a voiced throat sound, like a tight gulp; a marked long vowel is held about twice as long",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "momken tista`dī doktōr, men fàDlàk?",
+        "youSay": "MOM-ken-tis-ta-DEE-dok-TOHR-MEN-FAD-lak",
+        "soundTip": "` (ayn) = a voiced throat sound, like a tight gulp; r is trilled, like Telugu ర",
+        "note": "Polite/formal address."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "ana meHtāg ashūf doktōr",
+        "youSay": "A-na-meh-TAAG-a-SHOOF-dok-TOHR",
+        "soundTip": "H = a hard h from the throat (Telugu/English lack it); sh as in she",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "`andī Hassāsiyya",
+        "youSay": "an-DEE-has-SAA-siy-ya",
+        "soundTip": "H = a hard h from the throat (Telugu/English lack it); ` (ayn) = a voiced throat sound, like a tight gulp",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "ana mesh fāhem",
+        "youSay": "A-na-MESH-FAA-hem",
+        "soundTip": "sh as in she; a marked long vowel is held about twice as long",
+        "note": "Male speaker; a woman says ana mesh fahma."
+      },
+      {
+        "english": "Fire",
+        "romanization": "Harīq",
+        "youSay": "ha-REEK",
+        "soundTip": "H = a hard h from the throat (Telugu/English lack it); q = a glottal stop in Egyptian, not a k",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "bulīs",
+        "youSay": "bu-LEES",
+        "soundTip": "a marked long vowel is held about twice as long",
+        "note": "Shout bulīs! to summon help."
+      },
+      {
+        "english": "I need the police",
+        "romanization": "ana meHtāg el-bulīs",
+        "youSay": "A-na-meh-TAAG-el-bu-LEES",
+        "soundTip": "H = a hard h from the throat (Telugu/English lack it); a marked long vowel is held about twice as long",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "ana tāyeh",
+        "youSay": "A-na-TAA-yeh",
+        "soundTip": "a marked long vowel is held about twice as long",
+        "note": ""
+      }
+    ],
+    "cmn": [
+      {
+        "english": "It is an emergency",
+        "romanization": "jǐn jí qíng kuàng",
+        "youSay": "JIN-ji-qing-kuang",
+        "soundTip": "Tones 3-2-2-4. q = ch, with a puff of air.",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "qiú jiù",
+        "youSay": "QIU-jiu",
+        "soundTip": "Tones 2-4. q = ch, with a puff of air.",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "jiù mìng",
+        "youSay": "JIU-ming",
+        "soundTip": "Tones 4-4. Each syllable is one even beat, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "qǐng nín jiào gè yī shēng hǎo ma",
+        "youSay": "QING-nin-jiao-ge-yi-sheng-hao-ma",
+        "soundTip": "Tones 3-2-4-4-1-1-3-5. q = ch, with a puff of air.",
+        "note": "Polite 'you' is nín; nǐ is the casual form."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "wǒ xū yào kàn yī shēng",
+        "youSay": "WO-xu-yao-kan-yi-sheng",
+        "soundTip": "Tones 3-1-4-4-1-1. x = sh, lips spread.",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "wǒ yǒu guò mǐn",
+        "youSay": "WO-you-guo-min",
+        "soundTip": "Tones 3-3-4-3. Each syllable is one even beat, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "wǒ bù míng bái",
+        "youSay": "WO-bu-ming-bai",
+        "soundTip": "Tones 3-4-2-2. Each syllable is one even beat, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "huǒ zāi",
+        "youSay": "HUO-zai",
+        "soundTip": "Tones 3-1. Each syllable is one even beat, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "jǐng chá",
+        "youSay": "JING-cha",
+        "soundTip": "Tones 3-2. c = ts, as in 'cats'.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "wǒ xū yào jǐng chá bāng máng",
+        "youSay": "WO-xu-yao-jing-cha-bang-mang",
+        "soundTip": "Tones 3-1-4-3-2-1-2. x = sh, lips spread.",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "wǒ mí lù le",
+        "youSay": "WO-mi-lu-le",
+        "soundTip": "Tones 3-2-4-5. Each syllable is one even beat, like Telugu.",
+        "note": ""
+      }
+    ],
+    "swh": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Ni dharura",
+        "youSay": "nee-dhah-ROO-rah",
+        "soundTip": "dh as in the",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Msaada",
+        "youSay": "m-sah-AH-dah",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": "Msaada! Shout it to attract attention."
+      },
+      {
+        "english": "Help me",
+        "romanization": "Nisaidie",
+        "youSay": "nee-sah-ee-DEE-eh",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Mnaweza tafadhali kuita daktari?",
+        "youSay": "m-nah-WEH-zah-tah-fah-DHAH-lee-koo-EE-tah-dahk-TAH-ree",
+        "soundTip": "dh as in the",
+        "note": "Daktari is a person (m-/wa-) noun: yuko."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Nahitaji kuona daktari",
+        "youSay": "nah-hee-TAH-jee-koo-OH-nah-dahk-TAH-ree",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": "Naomba kuona daktari is softer than Nahitaji."
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Nina mzio",
+        "youSay": "NEE-nah-m-ZEE-oh",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Sielewi",
+        "youSay": "see-eh-LEH-wee",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "Moto",
+        "youSay": "MOH-toh",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "Polisi",
+        "youSay": "poh-LEE-see",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Ninahitaji polisi",
+        "youSay": "nee-nah-hee-TAH-jee-poh-LEE-see",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Nimepotea",
+        "youSay": "nee-meh-poh-TEH-ah",
+        "soundTip": "Pure vowels a=ah, e=eh, i=ee, o=oh, u=oo (Telugu అ ఎ ఈ ఒ ఊ); stress the second-last syllable.",
+        "note": "Nimepotea; Nimepoteza mfuko wangu = I lost my bag."
+      }
+    ],
+    "rus": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Eto srochno!",
+        "youSay": "EH-tuh SROHCH-nuh",
+        "soundTip": "zh/sh are always hard, as in measure/ship.",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Pomogite!",
+        "youSay": "puh-mah-GEE-tyeh",
+        "soundTip": "soft sign softens the consonant before it; zh/sh are always hard, as in measure/ship.",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Pomogite mne",
+        "youSay": "puh-muh-GEE-tyih mnyeh",
+        "soundTip": "y-like vowel (lips spread) = yh, no English sound; e/yo/ya/yu after a consonant = soft palatalised sound.",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Vyzovete vracha, pozhaluysta",
+        "youSay": "vyh-zuh-vyih-tyih vruh-CHAH pah-ZHAH-luh-stuh",
+        "soundTip": "y-like vowel (lips spread) = yh, no English sound; e/yo/ya/yu after a consonant = soft palatalised sound.",
+        "note": "Polite vy form."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Mne nuzhno k vrachu",
+        "youSay": "mnyeh NOOZH-nuh K vruh-CHOO",
+        "soundTip": "e/yo/ya/yu after a consonant = soft palatalised sound; zh/sh are always hard, as in measure/ship.",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "U menya allergiya",
+        "youSay": "OO myih-NYAH uhl-lyihr-GEEYAH",
+        "soundTip": "y-like vowel (lips spread) = yh, no English sound; e/yo/ya/yu after a consonant = soft palatalised sound.",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Ya ne ponimayu",
+        "youSay": "yah NYEH puh-nee-MAHYOO",
+        "soundTip": "y-like vowel (lips spread) = yh, no English sound; e/yo/ya/yu after a consonant = soft palatalised sound.",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "Pozhar",
+        "youSay": "puh-ZHAHR",
+        "soundTip": "zh/sh are always hard, as in measure/ship.",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "Politsiya",
+        "youSay": "puh-LEE-tseeyuh",
+        "soundTip": "y-like vowel (lips spread) = yh, no English sound; e/yo/ya/yu after a consonant = soft palatalised sound.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Mne nuzhna politsiya",
+        "youSay": "mnyeh nuhzh-NAH puh-LEE-tseeyuh",
+        "soundTip": "y-like vowel (lips spread) = yh, no English sound; e/yo/ya/yu after a consonant = soft palatalised sound.",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Ya poteryalsya",
+        "youSay": "yah puh-tyih-RYAHL-syuh",
+        "soundTip": "e/yo/ya/yu after a consonant = soft palatalised sound.",
+        "note": ""
+      }
+    ],
+    "vie": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Việc này khẩn cấp",
+        "youSay": "veehk-nye-khuhn-KUHP",
+        "soundTip": "tone nặng (low glottal); kh like Scottish loch.",
+        "note": "Everyday spoken form."
+      },
+      {
+        "english": "Help",
+        "romanization": "Cứu",
+        "youSay": "KUHOO",
+        "soundTip": "tone sắc (high rising).",
+        "note": "Everyday spoken form."
+      },
+      {
+        "english": "Help me",
+        "romanization": "Cứu tôi với",
+        "youSay": "kuhoo-toy-VUHEE",
+        "soundTip": "tone sắc (high rising); v = y in the South.",
+        "note": "tôi = I with strangers; add dạ/thưa to elders."
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Bạn có thể gọi giúp tôi bác sĩ không?",
+        "youSay": "ban-koh-theh-goy-zup-toy-bak-see-KOHNG",
+        "soundTip": "tone nặng (low glottal); ng as in sing.",
+        "note": "Address by title and relative age, not by name. tôi = I with strangers; add dạ/thưa to elders. bạn = you among equals; to elders use ông/bà/cô/chú."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Tôi cần phải đi khám bác sĩ",
+        "youSay": "toy-kan-fy-dee-khahm-bak-SEE",
+        "soundTip": "tone huyền (low falling); kh like Scottish loch.",
+        "note": "Address by title and relative age, not by name. tôi = I with strangers; add dạ/thưa to elders."
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Tôi bị dị ứng",
+        "youSay": "toy-bee-zee-UHNG",
+        "soundTip": "tone nặng (low glottal); ng as in sing.",
+        "note": "tôi = I with strangers; add dạ/thưa to elders."
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Tôi không hiểu",
+        "youSay": "toy-kohng-HEEHOO",
+        "soundTip": "tone hỏi (falling-rising); ng as in sing.",
+        "note": "tôi = I with strangers; add dạ/thưa to elders."
+      },
+      {
+        "english": "Fire",
+        "romanization": "Cháy",
+        "youSay": "CHAHEE",
+        "soundTip": "tone sắc (high rising).",
+        "note": "Everyday spoken form."
+      },
+      {
+        "english": "Police",
+        "romanization": "Cảnh sát",
+        "youSay": "kahny-SAHT",
+        "soundTip": "tone hỏi (falling-rising); nh = ny in canyon.",
+        "note": "Everyday spoken form."
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Tôi cần gọi cảnh sát",
+        "youSay": "toy-kan-goy-kahny-SAHT",
+        "soundTip": "tone huyền (low falling); nh = ny in canyon.",
+        "note": "tôi = I with strangers; add dạ/thưa to elders."
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Tôi bị lạc",
+        "youSay": "toy-bee-LAHK",
+        "soundTip": "tone nặng (low glottal).",
+        "note": "tôi = I with strangers; add dạ/thưa to elders."
+      }
+    ],
+    "tha": [
+      {
+        "english": "It is an emergency",
+        "romanization": "man pen rueang chukchen",
+        "youSay": "man-pen-rueang-chuk-CHEN",
+        "soundTip": "ng like sing; it can start a word; r is trilled, like Telugu ర; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers; tone mark + class decide pitch; learned by ear."
+      },
+      {
+        "english": "Help",
+        "romanization": "chuai duai",
+        "youSay": "chuai-DUAI",
+        "soundTip": "five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers; tone mark + class decide pitch; learned by ear."
+      },
+      {
+        "english": "Help me",
+        "romanization": "chuai phom duai",
+        "youSay": "chuai-phom-DUAI",
+        "soundTip": "ph = aspirated p, never f; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers; phom = I, male speaker."
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "khun chuai riak mo hai noi dai mai",
+        "youSay": "khun-chuai-riak-mo-hai-noi-dai-MAI",
+        "soundTip": "kh = aspirated k, not English k; r is trilled, like Telugu ర; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers; khun = respectful you / title. Tones must be learned by ear; romanization cannot show them. Yes/No in everyday speech is often chai / mâi chai or dài / mâi dài depending on the verb."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "phom tong pai phop mo",
+        "youSay": "phom-tong-pai-phop-MO",
+        "soundTip": "ph = aspirated p, never f; ng like sing; it can start a word; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers; phom = I, male speaker."
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "phom mii aakaan phae",
+        "youSay": "phom-mii-aa-kaan-PHAE",
+        "soundTip": "ph = aspirated p, never f; long vowels aa/ii/uu change meaning; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers; phom = I, male speaker."
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "phom mai khao jai khrap",
+        "youSay": "phom-mai-khao-jai-KHRAP",
+        "soundTip": "kh = aspirated k, not English k; ph = aspirated p, never f; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "khrap = polite particle, male speaker (kha for female); phom = I, male speaker. Tones must be learned by ear; romanization cannot show them."
+      },
+      {
+        "english": "Fire",
+        "romanization": "fai",
+        "youSay": "FAI",
+        "soundTip": "five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers."
+      },
+      {
+        "english": "Police",
+        "romanization": "tamruat",
+        "youSay": "tam-RUAT",
+        "soundTip": "r is trilled, like Telugu ర; final k/t/p are unreleased; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers."
+      },
+      {
+        "english": "I need the police",
+        "romanization": "phom tongkaan tamruat",
+        "youSay": "phom-tong-kaan-tam-RUAT",
+        "soundTip": "ph = aspirated p, never f; ng like sing; it can start a word; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers; phom = I, male speaker."
+      },
+      {
+        "english": "I am lost",
+        "romanization": "phom long thaang",
+        "youSay": "phom-long-THAANG",
+        "soundTip": "ph = aspirated p, never f; th = aspirated t; five tones; class (high/mid/low) + mark set pitch — learn by ear",
+        "note": "add khrap (male) / kha (female) with strangers; phom = I, male speaker."
+      }
+    ],
+    "tur": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Bu bir acil durum",
+        "youSay": "BOO-BEER-ah-JEEL-doo-ROOM",
+        "soundTip": "c = j as in jump; r is lightly rolled, like Telugu ర",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Yardım",
+        "youSay": "yahr-DUHM",
+        "soundTip": "dotless ı = short 'uh' (schwa), NOT the 'ee' of i; r is lightly rolled, like Telugu ర",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Bana yardım edin",
+        "youSay": "bah-NAH-yahr-DUHM-eh-DEEN",
+        "soundTip": "dotless ı = short 'uh' (schwa), NOT the 'ee' of i; r is lightly rolled, like Telugu ర",
+        "note": "Polite imperative (WV: Yardım Edin!); friends: Yardım et!"
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Doktor çağırabilir misiniz?",
+        "youSay": "dohk-TOHR-chah-uh-rah-bee-LEER-mee-see-NEEZ",
+        "soundTip": "dotless ı = short 'uh' (schwa), NOT the 'ee' of i; ç = ch as in chop",
+        "note": "Polite siz; friends: çağırabilir misin?"
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Doktora görünmem gerek",
+        "youSay": "dohk-toh-RAH-gö-rün-MEHM-geh-REHK",
+        "soundTip": "ö = e with rounded lips (say 'eh', purse lips); ü = 'ee' with rounded lips (like French u)",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Alerjim var",
+        "youSay": "ah-lehr-ZHEEM-VAHR",
+        "soundTip": "r is lightly rolled, like Telugu ర",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Anlamıyorum",
+        "youSay": "ahn-lah-muh-yoh-ROOM",
+        "soundTip": "dotless ı = short 'uh' (schwa), NOT the 'ee' of i; r is lightly rolled, like Telugu ర",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "Yangın",
+        "youSay": "yahn-GUHN",
+        "soundTip": "dotless ı = short 'uh' (schwa), NOT the 'ee' of i",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "Polis",
+        "youSay": "poh-LEES",
+        "soundTip": "Pure short vowels: a=ah e=eh i=ee o=oh u=oo; stress the last syllable.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Polisi bulmam lazım",
+        "youSay": "poh-lee-SEE-bool-MAHM-lah-ZUHM",
+        "soundTip": "dotless ı = short 'uh' (schwa), NOT the 'ee' of i",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Kayboldum",
+        "youSay": "keye-bohl-DOOM",
+        "soundTip": "Pure short vowels: a=ah e=eh i=ee o=oh u=oo; stress the last syllable.",
+        "note": ""
+      }
+    ],
+    "jpn": [
+      {
+        "english": "It is an emergency",
+        "romanization": "kinkyū desu",
+        "youSay": "KI-n-kyū-DE-su",
+        "soundTip": "macron = long vowel, hold about twice as long; desu/masu is polite; final u is weak (des, mas).",
+        "note": "Polite desu/masu register. Emergency: the plain imperative is normal when shouting."
+      },
+      {
+        "english": "Help",
+        "romanization": "tasukete!",
+        "youSay": "ta-SU-ke-te",
+        "soundTip": "five pure vowels; keep every beat even like Telugu.",
+        "note": "Emergency: the plain imperative is normal when shouting. Spoken as a sharp command."
+      },
+      {
+        "english": "Help me",
+        "romanization": "tasukete kudasai!",
+        "youSay": "ta-SU-ke-te-KU-da-sa-i",
+        "soundTip": "five pure vowels; keep every beat even like Telugu.",
+        "note": "Polite desu/masu register. Emergency: the plain imperative is normal when shouting. Spoken as a sharp command."
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "isha o yonde kudasai",
+        "youSay": "I-sha-O-YO-n-de-KU-da-sa-i",
+        "soundTip": "five pure vowels; keep every beat even like Telugu.",
+        "note": "Polite desu/masu register."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "isha ni mite moraitai desu",
+        "youSay": "I-sha-NI-MI-te-MO-ra-i-ta-i-DE-su",
+        "soundTip": "desu/masu is polite; final u is weak (des, mas); r is a soft flap, close to Telugu ర.",
+        "note": "Polite desu/masu register."
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "watashi wa arerugī mochi desu",
+        "youSay": "WA-ta-shi-WA-A-re-ru-gī-MO-chi-DE-su",
+        "soundTip": "macron = long vowel, hold about twice as long; desu/masu is polite; final u is weak (des, mas).",
+        "note": "Polite desu/masu register."
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "wakarimasen",
+        "youSay": "wa-ka-RI-ma-se-n",
+        "soundTip": "r is a soft flap, close to Telugu ర.",
+        "note": "Polite desu/masu register."
+      },
+      {
+        "english": "Fire",
+        "romanization": "kaji da!",
+        "youSay": "KA-ji-DA",
+        "soundTip": "five pure vowels; keep every beat even like Telugu.",
+        "note": "Emergency: the plain imperative is normal when shouting. Spoken as a sharp command."
+      },
+      {
+        "english": "Police",
+        "romanization": "keisatsu",
+        "youSay": "KE-i-sa-tsu",
+        "soundTip": "five pure vowels; keep every beat even like Telugu.",
+        "note": "Emergency: the plain imperative is normal when shouting."
+      },
+      {
+        "english": "I need the police",
+        "romanization": "keisatsu o onegai shimasu",
+        "youSay": "KE-i-sa-tsu-O-O-ne-ga-i-SHI-ma-su",
+        "soundTip": "five pure vowels; keep every beat even like Telugu.",
+        "note": "Polite desu/masu register. Emergency: the plain imperative is normal when shouting."
+      },
+      {
+        "english": "I am lost",
+        "romanization": "mayoimashita",
+        "youSay": "MA-yo-i-ma-shi-ta",
+        "soundTip": "five pure vowels; keep every beat even like Telugu.",
+        "note": "Polite desu/masu register. Emergency: the plain imperative is normal when shouting."
+      }
+    ],
+    "kor": [
+      {
+        "english": "It is an emergency",
+        "romanization": "gingeup sanghwangimnida",
+        "youSay": "geen-guhp sahng-hwah-ngeem-nee-DAH",
+        "soundTip": "Batchim (final consonant) stays short and unreleased; eu (eu) is like the i in cousin; lips spread, no Telugu match",
+        "note": "Formal polite ~seupnida; ~yo is the everyday polite form."
+      },
+      {
+        "english": "Help",
+        "romanization": "dowajuseyo",
+        "youSay": "doh-wah-joo-seh-YOH",
+        "soundTip": "Polite ~yo / ~seupnida ending; ~seupnida is more formal",
+        "note": "Polite ~yo form; ~seupnida is more formal."
+      },
+      {
+        "english": "Help me",
+        "romanization": "dowajuseyo",
+        "youSay": "doh-wah-joo-seh-YOH",
+        "soundTip": "Polite ~yo / ~seupnida ending; ~seupnida is more formal",
+        "note": "Polite ~yo form; ~seupnida is more formal."
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "uisareul bulleo jusigesseumnikka?",
+        "youSay": "wi-sah-ruhl booll-uh joo-shee-gehs-suhm-nee-KKAH",
+        "soundTip": "Tense kk/tt/pp/ss/jj: say it short and hard, no puff of air; Batchim (final consonant) stays short and unreleased",
+        "note": "Formal polite ~seupnida; ~yo is the everyday polite form. Honorific -si- shows respect to the listener."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "uisa seonsaengnimege jinchal badaya hamnida",
+        "youSay": "wi-sah suhn-sehng-nee-meh-geh jeen-chahl bah-dah-yah hahm-nee-DAH",
+        "soundTip": "Aspirated ch/k/t/p: add a puff of air, like Telugu ఖ/థ/ఫ; Batchim (final consonant) stays short and unreleased",
+        "note": "Honorific -si- shows respect to the listener."
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "allereugiga isseoyo",
+        "youSay": "ahll-eh-ruh-gee-gah ee-ssuh-YOH",
+        "soundTip": "Batchim (final consonant) stays short and unreleased; Polite ~yo / ~seupnida ending; ~seupnida is more formal",
+        "note": "Polite ~yo form; ~seupnida is more formal."
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "ihaega an dwaeyo",
+        "youSay": "ee-heh-gah ahn dweh-YOH",
+        "soundTip": "Batchim (final consonant) stays short and unreleased; Polite ~yo / ~seupnida ending; ~seupnida is more formal",
+        "note": "Polite ~yo form; ~seupnida is more formal."
+      },
+      {
+        "english": "Fire",
+        "romanization": "bul",
+        "youSay": "BOOL",
+        "soundTip": "Batchim (final consonant) stays short and unreleased; l is a light flap between r and l, like Telugu ర",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "gyeongchal",
+        "youSay": "gyuhng-CHAHL",
+        "soundTip": "Aspirated ch/k/t/p: add a puff of air, like Telugu ఖ/థ/ఫ; Batchim (final consonant) stays short and unreleased",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "gyeongchareul bulleojuseyo",
+        "youSay": "gyuhng-chah-ruhl booll-uh-joo-seh-YOH",
+        "soundTip": "Aspirated ch/k/t/p: add a puff of air, like Telugu ఖ/థ/ఫ; Batchim (final consonant) stays short and unreleased",
+        "note": "Polite ~yo form; ~seupnida is more formal."
+      },
+      {
+        "english": "I am lost",
+        "romanization": "gireul ireosseoyo",
+        "youSay": "gee-ruhl ee-ruh-ssuh-YOH",
+        "soundTip": "Batchim (final consonant) stays short and unreleased; Polite ~yo / ~seupnida ending; ~seupnida is more formal",
+        "note": "Polite ~yo form; ~seupnida is more formal."
+      }
+    ],
+    "deu": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Es ist ein Notfall",
+        "youSay": "EHS-IST-IGHN-NOHT-fahl",
+        "soundTip": "ei = igh in \"high\"",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Hilfe",
+        "youSay": "HEEL-feh",
+        "soundTip": "Pure, short vowels; stress usually on the first syllable.",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Helfen Sie mir",
+        "youSay": "HEHL-fehn-ZEE-MEER",
+        "soundTip": "Pure, short vowels; stress usually on the first syllable.",
+        "note": "Formal Sie. Informal: Hilf mir."
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Können Sie bitte einen Arzt anrufen?",
+        "youSay": "KUR-nen-ZEE-BEE-tuh-IGH-nen-ARTST-AHN-roo-fehn",
+        "soundTip": "ü is French u (round lips, say ee); ö is a rounded e like \"sir\"; ei = igh in \"high\"",
+        "note": "Formal Sie."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Ich brauche einen Arzt",
+        "youSay": "IKH-BROW-kheh-IGH-nen-ARTST",
+        "soundTip": "ch after a/o/u is throaty like Scottish \"loch\"; after i/e it is soft; ei = igh in \"high\"",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Ich habe eine Allergie",
+        "youSay": "IKH-HAH-beh-IGH-neh-AHL-lehr-gee",
+        "soundTip": "ch after a/o/u is throaty like Scottish \"loch\"; after i/e it is soft; ei = igh in \"high\"",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Ich verstehe nicht",
+        "youSay": "IKH-fer-SHTAY-eh-NIKHT",
+        "soundTip": "ch after a/o/u is throaty like Scottish \"loch\"; after i/e it is soft; v = f in \"father\"",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "Feuer!",
+        "youSay": "DAHS-FOY-er",
+        "soundTip": "Pure, short vowels; stress usually on the first syllable.",
+        "note": "Neuter noun."
+      },
+      {
+        "english": "Police",
+        "romanization": "die Polizei",
+        "youSay": "DEE-poh-lee-TSIGH",
+        "soundTip": "ei = igh in \"high\"",
+        "note": "Feminine noun."
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Ich brauche die Polizei",
+        "youSay": "IKH-BROW-kheh-DEE-poh-lee-TSIGH",
+        "soundTip": "ch after a/o/u is throaty like Scottish \"loch\"; after i/e it is soft; ei = igh in \"high\"",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Ich habe mich verirrt",
+        "youSay": "IKH-HAH-beh-MIKH-fer-EERT",
+        "soundTip": "ch after a/o/u is throaty like Scottish \"loch\"; after i/e it is soft; v = f in \"father\"",
+        "note": ""
+      }
+    ],
+    "ita": [
+      {
+        "english": "It is an emergency",
+        "romanization": "È un'emergenza.",
+        "youSay": "EH-oo-neh-mehr-JEHN-tsah",
+        "soundTip": "g before e/i = j",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Aiuto!",
+        "youSay": "AH-YOO-toh",
+        "soundTip": "Vowels stay short and pure, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Mi aiuti!",
+        "youSay": "MEE-AH-YOO-tee",
+        "soundTip": "Vowels stay short and pure, like Telugu.",
+        "note": "Polite form (Lei). Mi aiuti is polite; aiutami is the informal cry."
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Potrebbe chiamarmi un dottore?",
+        "youSay": "poh-TREHB-beh-kyah-MAHR-mee-OON-doht-TOH-reh",
+        "soundTip": "Double consonant = hold it longer, like Telugu ట్ట; ch = k, never English ch",
+        "note": "Polite form (Lei). Potrebbe is the polite could you."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Ho bisogno di un dottore.",
+        "youSay": "OH-bee-SOH-nyoh-DEE-OON-doht-TOH-reh",
+        "soundTip": "Double consonant = hold it longer, like Telugu ట్ట; gn = ny in canyon",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Ho un'allergia.",
+        "youSay": "OH-oon-ahl-lehr-JAH",
+        "soundTip": "Double consonant = hold it longer, like Telugu ట్ట; g before e/i = j",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Non capisco.",
+        "youSay": "NOHN-kah-PEE-skoh",
+        "soundTip": "Vowels stay short and pure, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "Incendio!",
+        "youSay": "een-CHEHN-dyo",
+        "soundTip": "c before e/i = ch",
+        "note": "Al fuoco is the shouted warning."
+      },
+      {
+        "english": "Police",
+        "romanization": "Polizia!",
+        "youSay": "poh-lee-TSEE-ah",
+        "soundTip": "Vowels stay short and pure, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Devo parlare con la polizia.",
+        "youSay": "DEH-voh-pahr-LAH-reh-KOHN-LAH-poh-lee-TSEE-ah",
+        "soundTip": "Vowels stay short and pure, like Telugu.",
+        "note": "Polite form (Lei)."
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Mi sono perso.",
+        "youSay": "MEE-SOH-noh-PEHR-soh",
+        "soundTip": "Vowels stay short and pure, like Telugu.",
+        "note": "Polite form (Lei). A woman changes -o to -a."
+      }
+    ],
+    "fas": [
+      {
+        "english": "It is an emergency",
+        "romanization": "vaz'iyat-e ezterâri ast",
+        "youSay": "vaz-ee-YA-te-ez-te-RAA-ree-AST",
+        "soundTip": "' = a quick glottal stop, like the catch in uh-oh; ezafe -e (or -ye) links words and stays unstressed; â is a long a, held about twice as long",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "komak",
+        "youSay": "ko-MAK",
+        "soundTip": "Each vowel is one clear syllable, like Telugu.",
+        "note": "Shout komak! to get attention."
+      },
+      {
+        "english": "Help me",
+        "romanization": "be man komak konid",
+        "youSay": "BE-MAN-ko-MAK-KO-need",
+        "soundTip": "Each vowel is one clear syllable, like Telugu.",
+        "note": "Polite form (šomâ / -id); informal uses to / -i."
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "lotfan be yek dakter zang bezanid",
+        "youSay": "lot-FAN-BE-YEK-dak-TER-ZANG-be-ZA-need",
+        "soundTip": "Each vowel is one clear syllable, like Telugu.",
+        "note": "Polite form (šomâ / -id); informal uses to / -i."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "dakter mixâham",
+        "youSay": "dak-TER-mee-KHAA-ham",
+        "soundTip": "x = kh, a harsh h from the throat (like Scottish loch); â is a long a, held about twice as long",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "hassâsiyat dâram",
+        "youSay": "has-saa-si-YAT-DAA-ram",
+        "soundTip": "â is a long a, held about twice as long",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "nemifahmam",
+        "youSay": "ne-mee-FAH-mam",
+        "soundTip": "Each vowel is one clear syllable, like Telugu.",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "âtash",
+        "youSay": "aa-TASH",
+        "soundTip": "â is a long a, held about twice as long",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "polis",
+        "youSay": "po-LEES",
+        "soundTip": "Each vowel is one clear syllable, like Telugu.",
+        "note": "Shout polis! to summon help."
+      },
+      {
+        "english": "I need the police",
+        "romanization": "be polis niyâz dâram",
+        "youSay": "BE-po-LEES-nee-YAAZ-DAA-ram",
+        "soundTip": "â is a long a, held about twice as long",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "gom šodeam",
+        "youSay": "GOM-SHO-deam",
+        "soundTip": "š = sh as in she",
+        "note": ""
+      }
+    ],
+    "srp": [
+      {
+        "english": "It is an emergency",
+        "romanization": "Hitno je",
+        "youSay": "HIT-noh-YEH",
+        "soundTip": "j = y in yes; h is weak, often dropped.",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "Upomoć",
+        "youSay": "OO-poh-mohtch",
+        "soundTip": "ć = soft ch, as in church.",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "Pomozite mi",
+        "youSay": "POH-moh-zee-teh-MEE",
+        "soundTip": "Stress usually first syllable; a=ah e=eh i=ee o=oh u=oo.",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "Možete li, molim Vas, da pozovete lekara",
+        "youSay": "MOH-zheh-teh-LEE-MOH-leem-VAHS-Dah-POH-zoh-veh-teh-LEH-kah-rah",
+        "soundTip": "ž = s in pleasure; r is trilled, like Telugu ర.",
+        "note": "Polite (Vi) form; use ti with friends."
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "Moram da idem kod lekara",
+        "youSay": "MOH-rahm-Dah-EE-dehm-KOHD-LEH-kah-rah",
+        "soundTip": "r is trilled, like Telugu ర.",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "Imam alergiju",
+        "youSay": "EE-mahm-AH-lehr-gee-yoo",
+        "soundTip": "j = y in yes; r is trilled, like Telugu ర.",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "Ne razumem",
+        "youSay": "NEH-rah-ZOO-mehm",
+        "soundTip": "r is trilled, like Telugu ర.",
+        "note": ""
+      },
+      {
+        "english": "Fire",
+        "romanization": "Požar",
+        "youSay": "POH-zhahr",
+        "soundTip": "ž = s in pleasure; r is trilled, like Telugu ర.",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "Policija",
+        "youSay": "poh-LEE-tseeyah",
+        "soundTip": "c = ts in bits, never k; j = y in yes.",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "Treba mi policija",
+        "youSay": "TREH-bah-MEE-poh-LEE-tseeyah",
+        "soundTip": "c = ts in bits, never k; j = y in yes.",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "Izgubljen sam",
+        "youSay": "EE-zgoob-lyehn-SAHM",
+        "soundTip": "lj = lli in million; j = y in yes.",
+        "note": "Said by a man; a woman uses the -a form."
+      }
+    ],
+    "tam": [
+      {
+        "english": "It is an emergency",
+        "romanization": "idhu oru avasaram",
+        "youSay": "IH-dhuh-OH-ruh-UH-vuh-suh-ruhm",
+        "soundTip": "short a is a light schwa; stress the first syllable",
+        "note": ""
+      },
+      {
+        "english": "Help",
+        "romanization": "udhavi",
+        "youSay": "uh-DAH-vih",
+        "soundTip": "short a is a light schwa; stress the first syllable",
+        "note": ""
+      },
+      {
+        "english": "Help me",
+        "romanization": "enakku udhavi panunga",
+        "youSay": "EH-nuhk-kuh-uh-DAH-vih-PUH-nuh-ng-guh",
+        "soundTip": "ng as in sing, no hard g",
+        "note": ""
+      },
+      {
+        "english": "Could you please call a doctor?",
+        "romanization": "oru maruthuvarai kooppunga, thayavu seythu",
+        "youSay": "OH-ruh-MUH-ruh-thuh-vuh-reye-KOOP-puh-ng-guh-THAH-yah-vuh-SAY-thuh",
+        "soundTip": "ng as in sing, no hard g; th is dental: tongue tip on the teeth, not English th",
+        "note": ""
+      },
+      {
+        "english": "I need to see a doctor",
+        "romanization": "enakku oru maruthuvarai paarppa vendum",
+        "youSay": "EH-nuhk-kuh-OH-ruh-MUH-ruh-thuh-vuh-reye-PAHRP-puh-VEN-duhm",
+        "soundTip": "th is dental: tongue tip on the teeth, not English th; double vowel is long — hold it",
+        "note": ""
+      },
+      {
+        "english": "I have an allergy",
+        "romanization": "enakku allergy irukku",
+        "youSay": "EH-nuhk-kuh-ah-LER-jee-ih-RUK-kuh",
+        "soundTip": "short a is a light schwa; stress the first syllable",
+        "note": ""
+      },
+      {
+        "english": "I don't understand",
+        "romanization": "puriyavillai",
+        "youSay": "puh-rih-yah-VIL-ligh",
+        "soundTip": "short a is a light schwa; stress the first syllable",
+        "note": "Spoken puriyavillai; formal written: puriyavillai with a longer final vowel."
+      },
+      {
+        "english": "Fire",
+        "romanization": "neruppu",
+        "youSay": "NEH-ruhp-puh",
+        "soundTip": "short a is a light schwa; stress the first syllable",
+        "note": ""
+      },
+      {
+        "english": "Police",
+        "romanization": "kavalthurai",
+        "youSay": "KUH-vuhl-thuh-reye",
+        "soundTip": "th is dental: tongue tip on the teeth, not English th",
+        "note": ""
+      },
+      {
+        "english": "I need the police",
+        "romanization": "enakku kavalthurai thevai",
+        "youSay": "EH-nuhk-kuh-KUH-vuhl-thuh-reye-THEH-veye",
+        "soundTip": "th is dental: tongue tip on the teeth, not English th",
+        "note": ""
+      },
+      {
+        "english": "I am lost",
+        "romanization": "naan vazhi thavari irukkireen",
+        "youSay": "NAAN-VUH-zhih-THUH-vuh-rih-ih-ruk-kih-REEN",
+        "soundTip": "zh is the single Tamil letter zh, a soft rzh sound; th is dental: tongue tip on the teeth, not English th",
+        "note": ""
+      }
+    ]
+  }
+}

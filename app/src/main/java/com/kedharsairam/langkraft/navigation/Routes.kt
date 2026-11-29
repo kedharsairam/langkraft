@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object Hard
 @Serializable data object Options
 @Serializable data object Credits
+@Serializable data object Emergency
 @Serializable data object Guide
 @Serializable data object Privacy
 @Serializable data object NumbersLanguages

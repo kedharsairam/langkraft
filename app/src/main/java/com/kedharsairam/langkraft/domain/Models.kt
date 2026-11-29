@@ -44,6 +44,21 @@ data class NumberEntry(
     val checked: String = "2026-11-06"
 )
 
+@Serializable
+data class EmergencyLine(
+    val english: String,
+    val romanization: String,
+    val youSay: String,
+    val soundTip: String = "",
+    val note: String = "",
+)
+
+@Serializable
+data class EmergencyCard(
+    val prompts: List<String> = emptyList(),
+    val languages: Map<String, List<EmergencyLine>> = emptyMap(),
+)
+
 // Pure domain helpers — no Android imports, fully unit-testable.
 fun nextIndex(current: Int, total: Int): Int = if (total <= 0) 0 else (current + 1) % total
 fun prevIndex(current: Int, total: Int): Int = if (total <= 0) 0 else (current - 1 + total) % total

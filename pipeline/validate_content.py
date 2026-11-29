@@ -204,6 +204,26 @@ def validate(code):
         codes = {x["code"] for x in json.load(open(cat, encoding="utf-8"))}
         if code not in codes:
             errors.append("code missing from catalog.json")
+    # The emergency card is a build-time copy; it must match the shipped rows exactly.
+    epath = os.path.join(BASE, "emergency.json")
+    if os.path.exists(epath):
+        try:
+            card = json.load(open(epath, encoding="utf-8"))
+            prompts = card["prompts"]
+            entries = card["languages"][code]
+            if [x["english"] for x in entries] != prompts:
+                errors.append("emergency: prompt order/content mismatch")
+            by_english = {r["english"]: r for r in rows}
+            for item in entries:
+                src = by_english.get(item["english"])
+                if src is None:
+                    errors.append(f"emergency: {item['english']!r} is not in the phrase file")
+                    continue
+                for field in ("romanization", "youSay", "soundTip", "note"):
+                    if item.get(field) != src.get(field):
+                        errors.append(f"emergency: {item['english']!r} {field} differs from source")
+        except Exception as e:
+            errors.append(f"emergency: bad card {e}")
     return errors
 
 

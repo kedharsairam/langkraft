@@ -29,6 +29,7 @@ import com.kedharsairam.langkraft.presentation.viewmodels.HomeViewModel
 fun HomeScreen(
     onLang: (String) -> Unit,
     onAbout: () -> Unit,
+    onEmergency: () -> Unit,
     showBrand: Boolean = true,
     vm: HomeViewModel = viewModel()
 ) {
@@ -80,6 +81,11 @@ fun HomeScreen(
                         Text("No languages available.", style = LgBody, color = C.Muted)
                     }
                 } else LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                    item {
+                        SignalLanguageRow("Emergency phrases", "11 quick lines",
+                            showDivider = false, onClick = onEmergency)
+                        Spacer(Modifier.height(Spacing.M))
+                    }
                     if (s.lastLang != null) {
                         val last = s.lastLang!!
                         item { PlainSectionHeader("Continue where you left off", 1) }
