@@ -20,15 +20,15 @@ val hasReleaseKeystore = keystoreProps.getProperty("storeFile")?.let { File(it).
 
 android {
     namespace = "com.kedharsairam.langkraft"
-    compileSdk = 35
+    compileSdk = 36
 
 
     defaultConfig {
         applicationId = "com.kedharsairam.langkraft"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 8
-        versionName = "2.4.0"
+        targetSdk = 36
+        versionCode = 9
+        versionName = "2.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

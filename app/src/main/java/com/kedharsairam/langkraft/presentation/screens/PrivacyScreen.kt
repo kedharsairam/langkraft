@@ -33,6 +33,13 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 "or device data is sent. The language content works entirely offline.",
                 style = LgBody, color = C.Muted)
             Spacer(Modifier.height(Spacing.L))
+            Text("What is stored here.", style = LgHeadline, color = C.Ink)
+            Spacer(Modifier.height(Spacing.S))
+            Text("Your starred phrases, sound-check acknowledgements, last opened language, " +
+                "lesson positions, and accessibility choices. All of it lives in app-private " +
+                "storage on this device. There is no account and no server copy.",
+                style = LgBody, color = C.Muted)
+            Spacer(Modifier.height(Spacing.L))
             Text("App backups are disabled.", style = LgHeadline, color = C.Ink)
             Spacer(Modifier.height(Spacing.S))
             Text("Phrase content and the bundled fonts and icons ship inside the APK. " +

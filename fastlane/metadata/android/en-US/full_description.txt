@@ -1,0 +1,22 @@
+LangKraft is an offline travel phrasebook for 19 languages. Every phrase is written in Latin
+letters with a pronunciation guide, so you can say it without reading the language.
+
+19 languages, 35 lessons each, 8,731 phrases. No account, no typing drills, no audio, no ads
+and no tracking. The phrase content ships inside the APK and works in airplane mode.
+
+- Languages: pick a language and browse 35 lessons grouped into seven traveller situations.
+- Lesson: read the phrase, its romanization and how to say it. Star any phrase to keep it.
+- Search: find a phrase across all languages.
+- Hard: your starred phrases, grouped by language.
+- Numbers: a numbers reference for the language you choose.
+- Emergency: eleven fixed crisis lines for every language, ready in one tap.
+- Options: guide, your data, support, About, accessibility.
+
+The only network permission is INTERNET, used solely when you tap "Check for updates" in About.
+That request asks GitHub for the latest public release; nothing is sent automatically.
+
+Starred phrases, sound-check acknowledgements and lesson positions stay in app-private storage.
+Backups are disabled. Source credits and licences are listed in the app.
+
+Code is MIT licensed; bundled phrase content comes from Wikivoyage (CC BY-SA 4.0) and original
+writing. See LICENSE and ATTRIBUTION.txt in the source repository.

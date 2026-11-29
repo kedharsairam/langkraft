@@ -24,6 +24,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Accept Android SDK licences
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+      - name: Install SDK platform 36
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" > /dev/null
       - name: Content lint
         run: node pipeline/lint.mjs
       - name: Hard content gate (all catalogued languages)
@@ -79,6 +81,16 @@ jobs:
           echo "Release APK: $BYTES bytes"
           if [ "$BYTES" -ge 5242880 ]; then echo "FAIL: release APK over 5 MB"; exit 1; fi
           echo "Size gate OK"
+      - name: Release integrity gates (asset size, zipalign 16 KB)
+        run: |
+          set -e
+          ASSETS=$(du -sb app/src/main/assets/langkraft | cut -f1)
+          echo "Bundled assets: $ASSETS bytes"
+          if [ "$ASSETS" -ge 6291456 ]; then echo "FAIL: assets over 6 MB"; exit 1; fi
+          TOOLS=$(dirname "$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name zipalign -type f 2>/dev/null | sort -V | tail -1)")
+          RELEASE=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          "$TOOLS/zipalign" -c -P 16 -v 4 "$RELEASE"
+          echo "Integrity gates OK (signing is verified locally before release)"
       # NOTE: release signing is intentionally not part of this workflow.
       # The keystore is kept out of the repo; signed releases are produced
       # locally with keystore.properties and verified with apksigner there.
