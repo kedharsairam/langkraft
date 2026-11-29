@@ -12,6 +12,35 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class UserBackup(
+    val schema: Int = 1,
+    val appVersion: String = "",
+    val exportedAt: String = "",
+    val stars: Map<String, List<String>> = emptyMap(),
+    val acks: List<String> = emptyList(),
+    val positions: Map<String, Int> = emptyMap(),
+    val visited: Map<String, List<String>> = emptyMap(),
+    val lastLang: String? = null,
+    val reduceMotion: Boolean? = null,
+    val haptics: Boolean? = null,
+)
+
+sealed interface ImportResult {
+    data class Ok(val entries: Int) : ImportResult
+    data object BadFile : ImportResult
+    data object BadVersion : ImportResult
+}
+
+object BackupCodec {
+    private val json = Json { ignoreUnknownKeys = true }
+    fun decode(value: String): UserBackup? = runCatching { json.decodeFromString<UserBackup>(value) }.getOrNull()
+    fun validate(backup: UserBackup): ImportResult? =
+        if (backup.schema != 1) ImportResult.BadVersion else null
+    fun encode(backup: UserBackup): String = json.encodeToString(backup)
+}
 
 class UserStateRepository(private val context: Context) : UpdateCacheStore {
     fun position(lang: String, theme: Int): Flow<Int> =
@@ -104,6 +133,75 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
 
     override suspend fun write(cache: UpdateCache) {
         context.userDataStore.edit { it[Key.updateCache] = updateJson.encodeToString(cache) }
+    }
+
+    /** Export on-device state only. The transient update cache is deliberately excluded. */
+    suspend fun exportBackup(): String {
+        val prefs = context.userDataStore.data.first().asMap()
+        val stars = mutableMapOf<String, List<String>>()
+        val visited = mutableMapOf<String, List<String>>()
+        val acks = mutableListOf<String>()
+        val positions = mutableMapOf<String, Int>()
+        for ((key, value) in prefs) {
+            val name = key.name
+            when {
+                name.startsWith("star_") ->
+                    stars[name.removePrefix("star_")] = (value as? Set<*>)?.map { it.toString() }.orEmpty()
+                name.startsWith("visited_") ->
+                    visited[name.removePrefix("visited_")] = (value as? Set<*>)?.map { it.toString() }.orEmpty()
+                name.startsWith("ack_") && value == "1" -> acks += name.removePrefix("ack_")
+                name.startsWith("pos_") -> {
+                    val body = name.removePrefix("pos_")
+                    val cut = body.lastIndexOf("_t")
+                    if (cut > 0) {
+                        val theme = body.substring(cut + 2).toIntOrNull()
+                        if (theme != null) positions["${body.substring(0, cut)}|$theme"] = (value as? String)?.toIntOrNull() ?: 0
+                    }
+                }
+            }
+        }
+        return BackupCodec.encode(UserBackup(
+            schema = 1,
+            appVersion = com.kedharsairam.langkraft.BuildConfig.VERSION_NAME,
+            exportedAt = java.time.LocalDate.now().toString(),
+            stars = stars, acks = acks, positions = positions, visited = visited,
+            lastLang = prefs[Key.lastLang] as? String,
+            reduceMotion = prefs[Key.reduceMotion] as? Boolean,
+            haptics = prefs[Key.haptics] as? Boolean,
+        ))
+    }
+
+    /** Import a backup. Merge unions sets; replace removes existing user keys first. */
+    suspend fun importBackup(json: String, merge: Boolean): ImportResult {
+        val backup = BackupCodec.decode(json) ?: return ImportResult.BadFile
+        BackupCodec.validate(backup)?.let { return it }
+        context.userDataStore.edit { prefs ->
+            if (!merge) {
+                prefs.asMap().keys.filter {
+                    val n = it.name
+                    n.startsWith("star_") || n.startsWith("visited_") || n.startsWith("ack_") ||
+                        n.startsWith("pos_") || n == "last_lang" || n == "reduce_motion" || n == "haptics"
+                }.forEach { prefs.remove(it) }
+            }
+            backup.stars.forEach { (lang, ids) ->
+                prefs[Key.star(lang)] = (if (merge) prefs[Key.star(lang)] ?: emptySet() else emptySet()) + ids
+            }
+            backup.visited.forEach { (lang, themes) ->
+                prefs[Key.visited(lang)] = (if (merge) prefs[Key.visited(lang)] ?: emptySet() else emptySet()) + themes
+            }
+            backup.acks.forEach { prefs[Key.soundAck(it)] = "1" }
+            backup.positions.forEach { (key, index) ->
+                val cut = key.lastIndexOf('|')
+                if (cut > 0) {
+                    val theme = key.substring(cut + 1).toIntOrNull()
+                    if (theme != null) prefs[Key.pos(key.substring(0, cut), theme)] = index.toString()
+                }
+            }
+            backup.lastLang?.let { prefs[Key.lastLang] = it }
+            backup.reduceMotion?.let { prefs[Key.reduceMotion] = it }
+            backup.haptics?.let { prefs[Key.haptics] = it }
+        }
+        return ImportResult.Ok(backup.stars.values.sumOf { it.size } + backup.acks.size + backup.positions.size)
     }
 
     /** Reset only the sound-check acknowledgements — nothing else in the store is touched. */

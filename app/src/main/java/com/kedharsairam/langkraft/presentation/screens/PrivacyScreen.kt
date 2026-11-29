@@ -37,7 +37,8 @@ fun PrivacyScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(Spacing.S))
             Text("Your starred phrases, sound-check acknowledgements, last opened language, " +
                 "lesson positions, and accessibility choices. All of it lives in app-private " +
-                "storage on this device. There is no account and no server copy.",
+                "storage on this device. There is no account and no server copy. You can " +
+                "export it to a file or import it back from Options.",
                 style = LgBody, color = C.Muted)
             Spacer(Modifier.height(Spacing.L))
             Text("App backups are disabled.", style = LgHeadline, color = C.Ink)

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.kedharsairam.langkraft.data.UserStateRepository
+import com.kedharsairam.langkraft.data.ImportResult
 import com.kedharsairam.langkraft.data.UpdateRepository
 import com.kedharsairam.langkraft.data.AppUpdateInfo
 import com.kedharsairam.langkraft.data.UpdateCheckResult
@@ -46,6 +47,11 @@ class OptionsViewModel(app: Application) : AndroidViewModel(app) {
             _state.value = _state.value.copy(starredCount = starred, ackedCount = acked)
         }
     }
+
+    suspend fun exportJson(): String = repo.exportBackup()
+
+    suspend fun importJson(json: String, merge: Boolean): ImportResult =
+        repo.importBackup(json, merge)
 
     /** Clear the update dialog without touching the on-device counts. */
     fun dismissUpdate() {

@@ -42,6 +42,7 @@ import com.kedharsairam.langkraft.presentation.components.LangTab
 import com.kedharsairam.langkraft.presentation.screens.OptionsScreen
 import com.kedharsairam.langkraft.presentation.screens.NumbersPickerScreen
 import com.kedharsairam.langkraft.presentation.screens.EmergencyScreen
+import com.kedharsairam.langkraft.presentation.screens.EmergencyLanguagesScreen
 import com.kedharsairam.langkraft.presentation.screens.GuideScreen
 import com.kedharsairam.langkraft.presentation.screens.PrivacyScreen
 import com.kedharsairam.langkraft.presentation.screens.CreditsScreen
@@ -68,7 +69,10 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(0xFF0A1220.toInt()),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(0xFF0A1220.toInt())
+        )
         setContent {
             val prefs: PreferencesViewModel = viewModel()
             val prefState by prefs.state.collectAsStateWithLifecycle()
@@ -179,9 +183,7 @@ fun LangKraftNav(onExit: () -> Unit) {
             composable<Home> {
                 HomeScreen(
                     onLang = { code -> nav.navigate(Language(code)) },
-                    onAbout = { nav.openTab(Options) },
-                    onEmergency = { nav.navigate(com.kedharsairam.langkraft.navigation.Emergency) },
-                    showBrand = !wide
+                    onEmergency = { nav.navigate(com.kedharsairam.langkraft.navigation.EmergencyLanguages) }
                 )
             }
             composable<Search> {
@@ -246,8 +248,15 @@ fun LangKraftNav(onExit: () -> Unit) {
             composable<Guide> {
                 GuideScreen(onBack = { nav.popBackStack() })
             }
-            composable<com.kedharsairam.langkraft.navigation.Emergency> {
-                EmergencyScreen(onBack = { nav.popBackStack() })
+            composable<com.kedharsairam.langkraft.navigation.EmergencyLanguages> {
+                EmergencyLanguagesScreen(
+                    onBack = { nav.popBackStack() },
+                    onLanguage = { code -> nav.navigate(com.kedharsairam.langkraft.navigation.Emergency(code)) })
+            }
+            composable<com.kedharsairam.langkraft.navigation.Emergency> { entry ->
+                EmergencyScreen(
+                    code = entry.toRoute<com.kedharsairam.langkraft.navigation.Emergency>().code,
+                    onBack = { nav.popBackStack() })
             }
             composable<com.kedharsairam.langkraft.navigation.Privacy> {
                 PrivacyScreen(onBack = { nav.popBackStack() })

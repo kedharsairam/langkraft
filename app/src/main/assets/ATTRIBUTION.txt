@@ -35,3 +35,5 @@ Icons
 =====
 Tabler Icons — https://tabler.io/icons, MIT licence
 Compose artifact: https://github.com/devsrsouza/compose-icons
+
+Country flag images on the Home tiles: flagcdn.com (national flags, public domain).

@@ -1,64 +1,56 @@
 package com.kedharsairam.langkraft.presentation.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kedharsairam.langkraft.presentation.components.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kedharsairam.langkraft.R
+import com.kedharsairam.langkraft.presentation.components.BrandMark
+import com.kedharsairam.langkraft.presentation.components.KSecondary
 import com.kedharsairam.langkraft.presentation.components.ReloadOnResume
+import com.kedharsairam.langkraft.presentation.components.SignalLanguageRow
+import com.kedharsairam.langkraft.presentation.components.kraftClick
+import com.kedharsairam.langkraft.presentation.components.kraftPanel
 import com.kedharsairam.langkraft.presentation.theme.*
-import com.kedharsairam.langkraft.presentation.theme.LocalPalette
 import com.kedharsairam.langkraft.presentation.viewmodels.HomeUiState
 import com.kedharsairam.langkraft.presentation.viewmodels.HomeViewModel
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Briefcase
+import compose.icons.tablericons.ChevronRight
 
-/** Home is the Languages tab root: standard nav bar, large title, grouped phrase counts. */
+/** Home is the face of the app: hero, emergency access, continue, then a language grid. */
 @Composable
 fun HomeScreen(
     onLang: (String) -> Unit,
-    onAbout: () -> Unit,
     onEmergency: () -> Unit,
-    showBrand: Boolean = true,
     vm: HomeViewModel = viewModel()
 ) {
     val C = LocalPalette.current
     val state by vm.state.collectAsStateWithLifecycle()
     ReloadOnResume { vm.refresh() }
 
-    Column(Modifier.fillMaxSize().background(C.Ground).padding(horizontal = Spacing.Screen)) {
-        // Navigation bar — brand mark leads to About; large title names this section.
-        Row(Modifier.fillMaxWidth().heightIn(min = Spacing.MinTarget),
-            verticalAlignment = Alignment.CenterVertically) {
-            if (showBrand) {
-                Box(Modifier.size(Spacing.MinTap).kraftClick(onAbout)
-                    .semantics { contentDescription = "Options" }, Alignment.Center) {
-                    BrandMark(36.dp)
-                }
-                Spacer(Modifier.width(Spacing.S))
-            }
-            Text("Languages",
-                style = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f) LgTitle1 else LgLargeTitle,
-                color = C.Ink,
-                modifier = Modifier.weight(1f).semantics { heading() }, maxLines = 1)
-        }
-        Spacer(Modifier.height(Spacing.Xs))
-        Text("Works offline · No tracking",
-            style = LgFootnote, color = C.Muted,
-            modifier = Modifier.semantics { contentDescription = "Works fully offline with no tracking" })
-        Spacer(Modifier.height(Spacing.S))
-
+    Column(Modifier.fillMaxSize().background(C.Ground)) {
         when (val s = state) {
             HomeUiState.Loading -> Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -69,45 +61,131 @@ fun HomeScreen(
             }
             is HomeUiState.Failed -> Column(Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.Center) {
-                Text("Could not load languages.", style = LgBody, color = C.Ink)
+                Text("Could not load languages.", style = LgBody, color = C.Ink,
+                    modifier = Modifier.padding(horizontal = Spacing.Screen))
                 Spacer(Modifier.height(Spacing.S))
-                KSecondary("Retry", { vm.load() })
+                Box(Modifier.padding(horizontal = Spacing.Screen)) { KSecondary("Retry", { vm.load() }) }
             }
             is HomeUiState.Ready -> {
                 val committed = s.languages.filter { it.status == "committed" }.sortedBy { it.name }
                 val bench = s.languages.filter { it.status != "committed" }.sortedBy { it.name }
-                if (s.languages.isEmpty()) {
-                    Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
-                        Text("No languages available.", style = LgBody, color = C.Muted)
+                LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                    item(key = "hero") {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(64.dp), Alignment.Center) { BrandMark(56.dp) }
+                            Spacer(Modifier.width(Spacing.S))
+                            Text(buildAnnotatedString {
+                                withStyle(SpanStyle(color = C.Ink)) { append("Lang") }
+                                withStyle(SpanStyle(color = C.Accent)) { append("Kraft") }
+                            }, style = LgLargeTitle, maxLines = 1)
+                        }
+                        Spacer(Modifier.height(Spacing.M))
                     }
-                } else LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-                    item {
-                        SignalLanguageRow("Emergency phrases", "11 quick lines",
-                            showDivider = false, onClick = onEmergency)
+                    item(key = "emergency") {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen)
+                            .heightIn(min = 88.dp).kraftPanel().kraftClick(onEmergency)
+                            .padding(Spacing.S), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(48.dp).background(C.Accent, RoundedCornerShape(Spacing.Radius)),
+                                Alignment.Center) {
+                                Icon(TablerIcons.Briefcase, contentDescription = null,
+                                    tint = C.Ground, modifier = Modifier.size(24.dp))
+                            }
+                            Spacer(Modifier.width(Spacing.S))
+                            Column(Modifier.weight(1f)) {
+                                Text("Emergency phrases", style = LgHeadline, color = C.Ink)
+                                Text("11 lines for a crisis", style = LgFootnote, color = C.Muted)
+                            }
+                            Icon(TablerIcons.ChevronRight, contentDescription = null,
+                                tint = C.Muted, modifier = Modifier.size(20.dp))
+                        }
                         Spacer(Modifier.height(Spacing.M))
                     }
                     if (s.lastLang != null) {
                         val last = s.lastLang!!
-                        item { PlainSectionHeader("Continue where you left off", 1) }
-                        item {
-                            SignalLanguageRow(last.name,
-                                "${s.visitedCounts[last.code] ?: 0}/35 lessons opened",
-                                showDivider = false) { onLang(last.code) }
+                        item(key = "continue") {
+                            Text("Continue where you left off", style = LgFootnote,
+                                color = C.Accent, modifier = Modifier.padding(horizontal = Spacing.Screen))
+                            Spacer(Modifier.height(Spacing.Xs))
+                            Box(Modifier.padding(horizontal = Spacing.Screen)) {
+                                SignalLanguageRow(last.name,
+                                    "${s.visitedCounts[last.code] ?: 0}/35 lessons opened",
+                                    showDivider = false) { onLang(last.code) }
+                            }
                             Spacer(Modifier.height(Spacing.M))
                         }
                     }
-                    item { PlainSectionHeader("Ready", committed.size) }
-                    itemsIndexed(committed, key = { _, info -> info.code }) { i, info ->
-                        SignalLanguageRow(info.name, "${s.phraseCounts[info.code] ?: 0}",
-                            showDivider = i < committed.lastIndex) { onLang(info.code) }
+                    item(key = "ready-head") {
+                        Text("Languages", style = LgTitle2, color = C.Accent,
+                            modifier = Modifier.padding(horizontal = Spacing.Screen)
+                                .semantics { heading() })
+                        Spacer(Modifier.height(Spacing.Xs))
                     }
-                    item { Spacer(Modifier.height(Spacing.M)); PlainSectionHeader("More languages", bench.size) }
-                    itemsIndexed(bench, key = { _, info -> info.code }) { i, info ->
-                        SignalLanguageRow(info.name, "${s.phraseCounts[info.code] ?: 0}",
-                            showDivider = i < bench.lastIndex) { onLang(info.code) }
+                    committed.chunked(2).forEachIndexed { row, pair ->
+                        item(key = "ready-row-$row") {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                                pair.forEach { info ->
+                                    Box(Modifier.weight(1f)) {
+                                        LanguageTile(info.name, info.code) { onLang(info.code) }
+                                    }
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                            Spacer(Modifier.height(Spacing.S))
+                        }
                     }
+                    item(key = "bench-head") {
+                        Spacer(Modifier.height(Spacing.M))
+                        Text("More languages", style = LgTitle2, color = C.Accent,
+                            modifier = Modifier.padding(horizontal = Spacing.Screen)
+                                .semantics { heading() })
+                        Spacer(Modifier.height(Spacing.Xs))
+                    }
+                    bench.chunked(2).forEachIndexed { row, pair ->
+                        item(key = "bench-row-$row") {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                                pair.forEach { info ->
+                                    Box(Modifier.weight(1f)) {
+                                        LanguageTile(info.name, info.code) { onLang(info.code) }
+                                    }
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                            Spacer(Modifier.height(Spacing.S))
+                        }
+                    }
+                    item { Spacer(Modifier.height(Spacing.Xl)) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LanguageTile(name: String, code: String, onClick: () -> Unit) {
+    val flag = when (code) {
+        "ara" -> R.drawable.flag_ara; "cmn" -> R.drawable.flag_cmn
+        "deu" -> R.drawable.flag_deu; "fas" -> R.drawable.flag_fas
+        "fra" -> R.drawable.flag_fra; "hin" -> R.drawable.flag_hin
+        "ind" -> R.drawable.flag_ind; "ita" -> R.drawable.flag_ita
+        "jpn" -> R.drawable.flag_jpn; "kor" -> R.drawable.flag_kor
+        "por" -> R.drawable.flag_por; "rus" -> R.drawable.flag_rus
+        "spa" -> R.drawable.flag_spa; "srp" -> R.drawable.flag_srp
+        "swh" -> R.drawable.flag_swh; "tam" -> R.drawable.flag_tam
+        "tha" -> R.drawable.flag_tha; "tur" -> R.drawable.flag_tur
+        "vie" -> R.drawable.flag_vie; else -> R.drawable.flag_hin
+    }
+    Box(Modifier.fillMaxWidth().aspectRatio(3f / 2f).clip(androidx.compose.foundation.shape.RoundedCornerShape(Spacing.Radius))
+        .kraftClick(onClick)) {
+        Image(painterResource(flag), contentDescription = null,
+            modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color.Transparent, Color(0xE60A1220)))))
+        Text(name, style = LgCallout, color = Color.White,
+            modifier = Modifier.align(Alignment.BottomCenter)
+                .padding(horizontal = Spacing.Xs, vertical = Spacing.S),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
     }
 }

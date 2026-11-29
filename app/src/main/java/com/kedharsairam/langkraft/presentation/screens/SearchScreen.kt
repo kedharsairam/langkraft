@@ -68,13 +68,14 @@ fun SearchScreen(
         animationSpec = lgTween(LgMotion.FEEDBACK), label = "searchFill"
     )
 
-    Column(Modifier.fillMaxSize().background(C.Ground).padding(horizontal = Spacing.Screen)) {
-        KTopBar("Search", onBack)
+    Column(Modifier.fillMaxSize().background(C.Ground)) {
+        Box(Modifier.padding(horizontal = Spacing.Screen)) { KTopBar("Search", onBack) }
         Spacer(Modifier.height(Spacing.S))
 
         // 56dp tall, a real 44pt target, with focus state and a keyboard "Search" action.
         Row(
-            Modifier.fillMaxWidth().heightIn(min = Spacing.MinTarget)
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen)
+                .heightIn(min = Spacing.MinTarget)
                 .background(fieldFill, RoundedCornerShape(Spacing.Radius))
                 .border(BorderStroke(Spacing.Border, borderColor), RoundedCornerShape(Spacing.Radius))
                 .padding(horizontal = Spacing.S),
@@ -120,12 +121,14 @@ fun SearchScreen(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val s = state) {
                 SearchUiState.Idle -> Text("Search across 19 languages.",
-                    style = LgBody, color = C.Muted)
+                    style = LgBody, color = C.Muted,
+                    modifier = Modifier.padding(horizontal = Spacing.Screen))
                 SearchUiState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                     CircularProgressIndicator(color = C.Accent)
                 }
                 is SearchUiState.Failed -> Text("Search unavailable — local data could not be read.",
-                    style = LgBody, color = C.Muted)
+                    style = LgBody, color = C.Muted,
+                    modifier = Modifier.padding(horizontal = Spacing.Screen))
                 is SearchUiState.Ready -> {
                     if (s.results.isEmpty()) {
                         // NN/g: keep the query, explain clearly, offer a next step.
@@ -146,17 +149,14 @@ fun SearchScreen(
                     ) {
                         s.results.groupBy { it.lang }.forEach { (lang, list) ->
                             item(key = "h-$lang") {
-                                Row(Modifier.fillMaxWidth().background(C.SurfaceAlt,
-                                    RoundedCornerShape(Spacing.Radius))
-                                    .padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+                                Row(Modifier.fillMaxWidth().background(C.SurfaceAlt)
+                                    .padding(horizontal = Spacing.Screen, vertical = Spacing.S),
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Text(lang.uppercase(), style = LgFootnote, color = C.Accent)
-                                    Spacer(Modifier.width(Spacing.S))
                                     Text(languageName(lang), style = LgCallout, color = C.Ink)
                                 }
                             }
-                            itemsIndexed(list, key = { _, p -> p.id }) { index, p ->
-                                ResultRow(p, index + 1, p.id in s.starred,
+                            itemsIndexed(list, key = { _, p -> p.id }) { _, p ->
+                                ResultRow(p, p.id in s.starred,
                                     { onOpenPhrase(lang, p.theme, p.id) },
                                     { vm.toggleStar(lang, p.id) })
                             }
@@ -179,19 +179,20 @@ fun SearchScreen(
 
 @Composable
 private fun ResultRow(
-    p: Phrase, position: Int, starred: Boolean,
+    p: Phrase, starred: Boolean,
     onClick: () -> Unit, onStar: () -> Unit
 ) {
     val C = LocalPalette.current
-    Row(Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(1f).kraftPanel().kraftClick(onClick).padding(Spacing.S)) {
-            Text("%02d".format(position), style = LgFootnote, color = C.Accent)
-            Spacer(Modifier.height(Spacing.Xs))
-            Text(p.english, style = LgCallout, color = C.Ink)
-            Spacer(Modifier.height(Spacing.Xs))
-            Text(p.romanization, style = LgTitle3, color = C.Ink)
-            Text(p.youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
+    Box(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen)) {
+        Row(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.S), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f).kraftClick(onClick)) {
+                Text(p.english, style = LgCallout, color = C.Ink)
+                Spacer(Modifier.height(Spacing.Xs))
+                Text(p.romanization, style = LgTitle3, color = C.Ink)
+                Text(p.youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
+            }
+            Spacer(Modifier.width(Spacing.Xs))
+            StarToggle(isStarred = starred, onClick = onStar)
         }
-        StarToggle(isStarred = starred, onClick = onStar)
     }
 }

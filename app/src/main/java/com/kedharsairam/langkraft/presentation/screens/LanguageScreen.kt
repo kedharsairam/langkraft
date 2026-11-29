@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateFloatAsState
@@ -166,28 +168,37 @@ fun LanguageScreen(
 
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
                         if (openLesson == null) {
-                            SECTIONS.forEachIndexed { sectionNumber, section ->
+                            SECTIONS.forEach { section ->
                                 val lessons = themes.filter { it in section.ids }
                                 if (lessons.isNotEmpty()) {
                                     val expanded = expandedSection == section.name
                                     item(key = "s-${section.name}") {
-                                        SectionCard("%02d".format(sectionNumber + 1), section.name,
-                                            section.subtitle, section.icon, lessons.size, expanded) {
+                                        SectionCard(section.name, section.subtitle, section.icon,
+                                            lessons.size, expanded) {
                                             expandedSection = if (expanded) null else section.name
                                         }
                                     }
                                     if (expanded) {
-                                        itemsIndexed(lessons, key = { _, t -> "l-$t" }) { i, t ->
+                                        item(key = "lessons-${section.name}") {
                                             AnimatedVisibility(visible = true,
-                                                enter = enterVertical(LgMotion.FEEDBACK, reduceMotion),
-                                                exit = exitVertical(LgMotion.PRESS, reduceMotion)) {
-                                                LedgerRow(
-                                                    index = "%02d".format(themes.indexOf(t) + 1),
-                                                    title = title(s.phrases, t),
-                                                    meta = "${s.phrases.count { it.theme == t }}",
-                                                    showDivider = i < lessons.lastIndex,
-                                                    onClick = { vm.setTheme(t); onOpenLesson(t) }
-                                                )
+                                                enter = expandVertically(
+                                                    animationSpec = if (reduceMotion) snap<androidx.compose.ui.unit.IntSize>() else tween<androidx.compose.ui.unit.IntSize>(LgMotion.DISCLOSURE)),
+                                                exit = shrinkVertically(
+                                                    animationSpec = if (reduceMotion) snap<androidx.compose.ui.unit.IntSize>() else tween<androidx.compose.ui.unit.IntSize>(LgMotion.PRESS))) {
+                                                Column(Modifier.fillMaxWidth()
+                                                    .padding(horizontal = Spacing.Screen)) {
+                                                    lessons.forEachIndexed { i, t ->
+                                                        if (i > 0) RowDivider()
+                                                        LedgerRow(
+                                                            index = "%02d".format(i + 1),
+                                                            title = title(s.phrases, t),
+                                                            meta = "${s.phrases.count { it.theme == t }}",
+                                                            showDivider = false,
+                                                            onClick = { vm.setTheme(t); onOpenLesson(t) }
+                                                        )
+                                                    }
+                                                    Spacer(Modifier.height(Spacing.S))
+                                                }
                                             }
                                         }
                                     }
@@ -231,17 +242,8 @@ fun LanguageScreen(
                                                     youSay = p.youSay,
                                                     tip = p.soundTip,
                                                     note = if (p.note.isNotBlank() && !p.note.equals(p.anchor?.substringAfter(": "), true)) p.note else "",
-                                                    meta = "${p.source} · ${p.checked}"
+                                                    meta = ""
                                                 )
-                                                Spacer(Modifier.height(Spacing.Xs))
-                                                Text("Tap to show to a local", style = LgHeadline, color = C.Accent,
-                                                    modifier = Modifier.heightIn(min = Spacing.MinTap)
-                                                        .kraftClick { showToLocal = true })
-                                                Spacer(Modifier.height(Spacing.S))
-                                                Text("Notation guide", style = LgFootnote,
-                                                    color = C.Accent,
-                                                    modifier = Modifier.heightIn(min = Spacing.MinTap)
-                                                        .kraftClick(onGuide))
                                             }
                                         }
                                     }
@@ -250,6 +252,11 @@ fun LanguageScreen(
                         }
                     }
                     if (openLesson != null && lessonVisible.isNotEmpty()) {
+                        Spacer(Modifier.height(Spacing.S))
+                        KActionButton(
+                            if (showToLocal) "Return to phrase" else "Show to a local",
+                            { showToLocal = !showToLocal },
+                            Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen))
                         Spacer(Modifier.height(Spacing.S))
                         KStepper(lessonPos + 1, lessonVisible.size, { vm.prev() }, { vm.next() })
                         Spacer(Modifier.height(Spacing.S))
@@ -270,9 +277,11 @@ private fun BriefingScreen(
     Column(Modifier.fillMaxSize()) {
         KTopBar("Sound check", onBack = onDismiss,
             actions = {
-                Text("Not now", style = LgCallout, color = C.Accent,
-                    modifier = Modifier.heightIn(min = Spacing.MinTap).kraftClick(onDismiss)
-                        .padding(horizontal = Spacing.Xs))
+                Text("Not now", style = LgFootnote, color = C.Accent,
+                    modifier = Modifier.padding(start = Spacing.S, end = Spacing.Screen)
+                        .heightIn(min = Spacing.MinTap)
+                        .wrapContentSize(Alignment.Center)
+                        .kraftClick(onDismiss))
             })
         Column(Modifier.fillMaxWidth().weight(1f)
             .verticalScroll(rememberScrollState())
@@ -286,8 +295,7 @@ private fun BriefingScreen(
             BriefBlock("Trap", sound.trap, TablerIcons.AlertTriangle)
             Spacer(Modifier.height(Spacing.S))
         }
-        Column(Modifier.fillMaxWidth().background(C.Surface)
-            .padding(horizontal = Spacing.Screen, vertical = Spacing.S)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen, vertical = Spacing.S)) {
             KPrimary("Acknowledge", onAck)
         }
     }
@@ -314,7 +322,7 @@ private fun BriefBlock(label: String, body: String, icon: ImageVector?) {
 }
 
 @Composable
-private fun SectionCard(number: String, name: String, subtitle: String, icon: ImageVector,
+private fun SectionCard(name: String, subtitle: String, icon: ImageVector,
                         count: Int, expanded: Boolean, onClick: () -> Unit) {
     val C = LocalPalette.current
     val rotation by animateFloatAsState(if (expanded) 90f else 0f,
@@ -327,7 +335,7 @@ private fun SectionCard(number: String, name: String, subtitle: String, icon: Im
         }
         Spacer(Modifier.width(Spacing.S))
         Column(Modifier.weight(1f)) {
-                Text("$number  ${name.replaceFirstChar { it.uppercase() }}",
+                Text(name.replaceFirstChar { it.uppercase() },
                 style = LgCallout.copy(fontWeight = FontWeight.SemiBold),
                 color = C.Ink, maxLines = 1)
             Text(subtitle, style = LgFootnote, color = C.Muted, maxLines = 1)

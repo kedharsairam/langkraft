@@ -1,6 +1,7 @@
 package com.kedharsairam.langkraft.presentation.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.animation.animateColorAsState
@@ -13,6 +14,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -28,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -328,6 +331,25 @@ fun KStepper(position: Int, total: Int, onPrev: () -> Unit, onNext: () -> Unit, 
 }
 
 /** One icon family, one shape: state changes by tint + scale, never by swapping glyphs. */
+/** Solid star for the starred state; Tabler's outline star is used when not starred. */
+@Composable
+private fun FilledStar(tint: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+    Canvas(modifier) {
+        val path = Path()
+        val radius = size.minDimension / 2f
+        val centre = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+        for (i in 0 until 10) {
+            val angle = (-Math.PI / 2 + i * Math.PI / 5).toFloat()
+            val r = if (i % 2 == 0) radius else radius * 0.45f
+            val point = androidx.compose.ui.geometry.Offset(
+                centre.x + kotlin.math.cos(angle) * r, centre.y + kotlin.math.sin(angle) * r)
+            if (i == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+        }
+        path.close()
+        drawPath(path, tint)
+    }
+}
+
 @Composable
 fun StarToggle(isStarred: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val C = LocalPalette.current
@@ -349,12 +371,16 @@ fun StarToggle(isStarred: Boolean, onClick: () -> Unit, modifier: Modifier = Mod
     Box(modifier.size(Spacing.MinTap).clip(CircleShape)
         .clickable(interactionSource = interaction, indication = null,
             role = Role.Button, onClick = { haptics.tick(); onClick() })
-        .semantics { stateDescription = if (isStarred) "Added to hard" else "Not in hard" },
+        .semantics { contentDescription = if (isStarred) "Remove from hard" else "Mark as hard"
+            stateDescription = if (isStarred) "Added to hard" else "Not in hard" },
         contentAlignment = Alignment.Center) {
         Box(Modifier.size(Spacing.MinTap).background(halo, CircleShape))
-        Icon(TablerIcons.TablerStarIcon,
-            contentDescription = if (isStarred) "Remove from hard" else "Mark as hard",
-            tint = tint, modifier = Modifier.size(24.dp).graphicsLayer { scaleX = scale; scaleY = scale })
+        if (isStarred) {
+            FilledStar(tint, Modifier.size(24.dp).graphicsLayer { scaleX = scale; scaleY = scale })
+        } else {
+            Icon(TablerIcons.TablerStarIcon, contentDescription = null,
+                tint = tint, modifier = Modifier.size(24.dp).graphicsLayer { scaleX = scale; scaleY = scale })
+        }
     }
 }
 
@@ -420,7 +446,7 @@ fun LangBottomBar(
     // Outer column already applies systemBars inset — do not apply navigationBars again.
     Column(modifier.fillMaxWidth().background(C.Surface)) {
         Box(Modifier.fillMaxWidth().height(Spacing.Border).background(C.Border))
-        BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(82.dp)) {
             val haptics = rememberKraftHaptics()
             // One rule slides between fixed quarter-slots with a spring — no pop, no layout shift.
             val density = LocalDensity.current
@@ -435,7 +461,7 @@ fun LangBottomBar(
             Box(Modifier.offset(y = 3.dp)
                 .graphicsLayer { translationX = progress * slotPx + indentPx }
                 .size(36.dp, 2.dp).background(C.Accent))
-            Row(Modifier.fillMaxWidth().height(64.dp)) {
+            Row(Modifier.fillMaxWidth().height(82.dp).padding(bottom = 18.dp)) {
                 tabs.forEach { (tab, label) ->
                     val active = tab == current
                     val interaction = remember { MutableInteractionSource() }

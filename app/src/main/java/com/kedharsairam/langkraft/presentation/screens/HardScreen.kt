@@ -99,7 +99,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
                                 tip = e.phrase.soundTip,
                                 note = if (e.phrase.note.isNotBlank() &&
                                     !e.phrase.note.equals(e.phrase.anchor?.substringAfter(": "), true)) e.phrase.note else "",
-                                meta = "${e.phrase.source} · ${e.phrase.checked}"
+                                meta = ""
                             )
                         }
                     }
@@ -180,13 +180,16 @@ private fun HardPhraseCard(
     onOpen: () -> Unit, onUnstar: () -> Unit
 ) {
     val C = LocalPalette.current
-    Column(Modifier.fillMaxWidth().kraftPanel().kraftClick(onOpen).padding(Spacing.S)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(english, style = LgCallout, color = C.Ink, modifier = Modifier.weight(1f))
+    Column(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.S)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f).kraftClick(onOpen)) {
+                Text(english, style = LgCallout, color = C.Ink)
+                Spacer(Modifier.height(Spacing.Xs))
+                Text(romanization, style = LgTitle3, color = C.Ink)
+                Text(youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
+            }
+            Spacer(Modifier.width(Spacing.Xs))
             StarToggle(isStarred = true, onClick = onUnstar)
         }
-        Spacer(Modifier.height(Spacing.Xs))
-        Text(romanization, style = LgTitle3, color = C.Ink)
-        Text(youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
     }
 }

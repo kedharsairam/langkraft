@@ -1,1 +1,0 @@
-Fixed emergency card with 11 crisis lines for all 19 languages, verified against the bundled phrase data. Tab labels no longer shrink at large font scales.

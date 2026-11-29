@@ -1,5 +1,7 @@
 package com.kedharsairam.langkraft.presentation.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +24,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.semantics.semantics
@@ -93,7 +96,23 @@ fun OptionsScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val prefState by prefs.state.collectAsStateWithLifecycle()
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    var pendingImport by rememberSaveable { mutableStateOf<String?>(null) }
+    var importMessage by rememberSaveable { mutableStateOf("") }
     val optionsHaptics = rememberKraftHaptics()
+    val optionsContext = LocalContext.current
+    val optionsScope = rememberCoroutineScope()
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) optionsScope.launch {
+            val json = vm.exportJson()
+            optionsContext.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) optionsScope.launch {
+            pendingImport = optionsContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        }
+    }
     ReloadOnResume { vm.refresh() }
 
     Column(Modifier.fillMaxSize().background(C.Ground)) {
@@ -120,15 +139,26 @@ fun OptionsScreen(
                         if (state.ackedCount == 0) "None acknowledged" else "${state.ackedCount} acknowledged",
                         onClick = { confirmReset = true })
                 },
+                {
+                    OptionRow(title = "Export data", subtitle = "Save stars and settings to a file",
+                        onClick = { exportLauncher.launch("langkraft-backup.json") })
+                },
+                {
+                    OptionRow(title = "Import data",
+                        subtitle = if (importMessage.isNotBlank()) importMessage else "Restore from a saved file",
+                        onClick = { importLauncher.launch(arrayOf("application/json")) })
+                },
             ))
             Spacer(Modifier.height(Spacing.L))
 
             // Support — Buy Me a Coffee, same as WallKraft.
             OptionCard("Support", listOf {
+                Column(Modifier.fillMaxWidth().padding(vertical = Spacing.S)) {
                     Text("If you enjoy LangKraft, buy me a coffee:",
                         style = LgFootnote, color = C.Muted,
                         modifier = Modifier.padding(bottom = Spacing.S))
                     BmcButton { onOpenUrl("https://buymeacoffee.com/kedhartech") }
+                }
             })
             Spacer(Modifier.height(Spacing.L))
 
@@ -248,6 +278,45 @@ fun OptionsScreen(
                 }) { Text("Download") }
             },
             dismissButton = { TextButton(onClick = { vm.dismissUpdate() }) { Text("Later") } }
+        )
+    }
+
+    if (pendingImport != null) {
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text("Restore data", style = LgTitle2, color = C.Ink) },
+            text = { Text("Merge keeps what is already here and adds the saved items. " +
+                "Replace removes current stars, positions and settings first.",
+                style = LgBody, color = C.Muted) },
+            confirmButton = {
+                TextButton(onClick = {
+                    optionsScope.launch {
+                        val result = vm.importJson(pendingImport!!, true)
+                        importMessage = when (result) {
+                            is com.kedharsairam.langkraft.data.ImportResult.Ok -> "Restored ${result.entries} items"
+                            com.kedharsairam.langkraft.data.ImportResult.BadFile -> "Not a LangKraft backup"
+                            com.kedharsairam.langkraft.data.ImportResult.BadVersion -> "Unsupported backup version"
+                        }
+                        pendingImport = null
+                    }
+                }) { Text("Merge") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        optionsScope.launch {
+                            val result = vm.importJson(pendingImport!!, false)
+                            importMessage = when (result) {
+                                is com.kedharsairam.langkraft.data.ImportResult.Ok -> "Restored ${result.entries} items"
+                                com.kedharsairam.langkraft.data.ImportResult.BadFile -> "Not a LangKraft backup"
+                                com.kedharsairam.langkraft.data.ImportResult.BadVersion -> "Unsupported backup version"
+                            }
+                            pendingImport = null
+                        }
+                    }) { Text("Replace") }
+                    TextButton(onClick = { pendingImport = null }) { Text("Cancel") }
+                }
+            }
         )
     }
 

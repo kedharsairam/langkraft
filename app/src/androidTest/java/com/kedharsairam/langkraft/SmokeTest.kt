@@ -18,9 +18,9 @@ class SmokeTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun home_showsLanguageList() {
-        rule.onAllNodesWithText("Languages").assertCountEquals(2)
-        // Pinned under the title; the section headers can move when the Continue row appears.
-        rule.onNodeWithText("Works offline · No tracking").assertIsDisplayed()
+        rule.onNodeWithText("LangKraft").assertIsDisplayed()
+        // The emergency tile is the pinned feature below the hero.
+        rule.onNodeWithText("Emergency phrases").assertIsDisplayed()
     }
 
     @Test fun tabs_navigateToTheirSections() {
