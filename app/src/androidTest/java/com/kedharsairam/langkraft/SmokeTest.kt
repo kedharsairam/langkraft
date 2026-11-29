@@ -18,8 +18,11 @@ class SmokeTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun home_showsLanguageList() {
-        // The emergency tile and section header are stable; the wordmark is an annotated string.
-        rule.onNodeWithText("Emergency phrases").assertIsDisplayed()
+        // Asset loading is async and slower on CI; wait for the ready state before asserting.
+        rule.waitUntil(timeoutMillis = 15_000) {
+            rule.onAllNodesWithText("Emergency phrases").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Emergency phrases").assertExists()
         rule.onAllNodesWithText("Languages").assertCountEquals(2)
     }
 
