@@ -29,14 +29,14 @@ jobs:
       - name: Hard content gate (all catalogued languages)
         run: |
           python3 - <<'PY'
-import json, subprocess, sys
-cat = json.load(open("app/src/main/assets/langkraft/catalog.json"))
-codes = [x["code"] for x in cat]  # committed + bench both ship content
-for code in codes:
-    r = subprocess.run(["python3", "pipeline/validate_content.py", code])
-    if r.returncode: sys.exit(r.returncode)
-print(f"Validated {len(codes)} catalogued languages")
-PY
+          import json, subprocess, sys
+          cat = json.load(open("app/src/main/assets/langkraft/catalog.json"))
+          codes = [x["code"] for x in cat]  # committed + bench both ship content
+          for code in codes:
+              r = subprocess.run(["python3", "pipeline/validate_content.py", code])
+              if r.returncode: sys.exit(r.returncode)
+          print(f"Validated {len(codes)} catalogued languages")
+          PY
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
       - name: Instrumented smoke tests (API 35 emulator)
