@@ -13,7 +13,7 @@ https://en.wikivoyage.org/wiki/Egyptian_Arabic_phrasebook. Rows marked "LangKraf
 were composed from those vocabularies and verified for register and current usage.
 
 Wikivoyage phrasebooks used (all CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/):
-  Spanish, Indonesian, Portuguese, Hindi, French, Arabic (Egyptian), Chinese (Mandarin),
+  Spanish, Indonesian, Portuguese, Hindi, French, Arabic, Chinese (Mandarin),
   Swahili, Russian, Vietnamese, Thai, Turkish, Japanese, Korean, German, Italian, Persian
   (Farsi), Serbian, Tamil.
 
@@ -29,7 +29,6 @@ Fonts (bundled in res/font, SIL Open Font License 1.1)
 ======================================================
 Source Serif 4   — https://github.com/adobe-fonts/source-serif  (display / hero / headings)
 Inter            — https://github.com/rsms/inter                (body)
-Source Code Pro  — https://github.com/adobe-fonts/source-code-pro (labels / meta)
 Licence text: https://openfontlicense.org/open-font-license-official-text/
 
 Icons

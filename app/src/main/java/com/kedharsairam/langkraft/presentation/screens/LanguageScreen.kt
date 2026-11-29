@@ -1,43 +1,57 @@
 package com.kedharsairam.langkraft.presentation.screens
 
-import com.kedharsairam.langkraft.presentation.components.displaySource
-
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kedharsairam.langkraft.domain.Phrase
 import com.kedharsairam.langkraft.domain.SoundCheck
 import com.kedharsairam.langkraft.presentation.components.*
 import com.kedharsairam.langkraft.presentation.theme.*
+import com.kedharsairam.langkraft.presentation.theme.LocalPalette
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import com.kedharsairam.langkraft.presentation.viewmodels.LanguageUiState
 import com.kedharsairam.langkraft.presentation.viewmodels.LanguageViewModel
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import compose.icons.TablerIcons
 import compose.icons.tablericons.Search
 import compose.icons.tablericons.Star as TablerStar
-import compose.icons.tablericons.Activity
 import compose.icons.tablericons.WaveSine
 import compose.icons.tablericons.AlertTriangle
-import compose.icons.tablericons.Book
-import compose.icons.tablericons.Clock
+import compose.icons.tablericons.World
+import compose.icons.tablericons.Calculator
 import compose.icons.tablericons.ToolsKitchen2
 import compose.icons.tablericons.ShoppingCart
 import compose.icons.tablericons.Plane
@@ -48,135 +62,199 @@ import compose.icons.tablericons.ChevronRight
 private fun title(phrases: List<Phrase>, theme: Int) =
     phrases.firstOrNull { it.theme == theme }?.anchor?.substringAfter(": ")?.takeIf { it.isNotBlank() } ?: "Lesson $theme"
 
-/** Traveller-situation sections over the 35 lesson numbers, with an icon each. */
-private data class Section(val name: String, val icon: ImageVector, val ids: Set<Int>)
+/** Traveller-situation sections over the 35 lesson numbers, with one icon each. */
+private data class Section(val name: String, val subtitle: String, val icon: ImageVector, val ids: Set<Int>)
 private val SECTIONS = listOf(
-    Section("Basics", TablerIcons.Book, setOf(1, 2, 118)),
-    Section("Numbers & time", TablerIcons.Clock, setOf(8, 9, 10, 11, 12, 82, 84)),
-    Section("Food & drink", TablerIcons.ToolsKitchen2, setOf(52, 70, 71, 74, 75, 76)),
-    Section("Shopping & money", TablerIcons.ShoppingCart, setOf(56, 57, 58)),
-    Section("Getting around", TablerIcons.Plane, setOf(78, 79, 81)),
-    Section("Health", TablerIcons.MedicalCross, setOf(89, 90, 91, 92)),
-    Section("Travel & emergency", TablerIcons.Briefcase, setOf(93, 94, 96, 97, 98, 99, 100, 123, 125))
+    Section("Basics", "Hello, Please, Thank you…", TablerIcons.World, setOf(1, 2, 118)),
+    Section("Numbers & time", "Numbers, Dates, Time…", TablerIcons.Calculator, setOf(8, 9, 10, 11, 12, 82, 84)),
+    Section("Food & drink", "Food, Drinks, At a Restaurant…", TablerIcons.ToolsKitchen2, setOf(52, 70, 71, 74, 75, 76)),
+    Section("Shopping & money", "Prices, Payment, Bargaining…", TablerIcons.ShoppingCart, setOf(56, 57, 58)),
+    Section("Getting around", "Transport, Directions…", TablerIcons.Plane, setOf(78, 79, 81)),
+    Section("Health", "Medicine, Help, Symptoms…", TablerIcons.MedicalCross, setOf(89, 90, 91, 92)),
+    Section("Travel & emergency", "Safety, Emergencies…", TablerIcons.Briefcase, setOf(93, 94, 96, 97, 98, 99, 100, 123, 125))
 )
 
+/** Language root: grouped lessons, an animated disclosure, and a dismissible briefing sheet. */
 @Composable
 fun LanguageScreen(
-    code: String, onBack: () -> Unit, onNumbers: (String) -> Unit,
+    code: String, onBack: () -> Unit,
     onSearch: () -> Unit = {}, onHard: () -> Unit = {},
-    initialLesson: Int? = null, initialPhraseId: String? = null, vm: LanguageViewModel = viewModel()
+    initialLesson: Int? = null, initialPhraseId: String? = null,
+    onOpenLesson: (Int) -> Unit = {},
+    onGuide: () -> Unit = {},
+    briefingDismissed: Boolean = false,
+    onBriefingDismiss: () -> Unit = {},
+    vm: LanguageViewModel = viewModel()
 ) {
-    val state by vm.state.collectAsState()
-    LaunchedEffect(code) { vm.load(code) }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val C = LocalPalette.current
+    LaunchedEffect(code, initialLesson) { vm.load(code, initialLesson ?: 1) }
+
     when (val s = state) {
-        LanguageUiState.Loading -> Box(Modifier.fillMaxSize().worldMapDots(), Alignment.Center) { KLabel("LOADING…") }
-        is LanguageUiState.Empty, is LanguageUiState.Failed -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-            Text("No phrases yet for this language.", color = LangColors.Ink)
-        }
-        is LanguageUiState.Ready -> {
-            var replay by remember(code) { mutableStateOf(false) }
-            if (s.sound != null && (!s.soundAcked || replay)) {
-                SoundCheckView(s.name.ifBlank { code.uppercase() }, s.sound!!, onBack) { vm.acknowledgeSound(); replay = false }
-                return
+        LanguageUiState.Loading -> Box(Modifier.fillMaxSize().background(C.Ground), Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CircularProgressIndicator(color = C.Accent)
+                Spacer(Modifier.height(Spacing.M))
+                Text("Loading language", style = LgBody, color = C.Muted)
             }
-            var openLesson by remember(code) { mutableStateOf<Int?>(initialLesson) }
-            BackHandler { if (openLesson != null) openLesson = null else onBack() }
-            LaunchedEffect(initialLesson, initialPhraseId) {
-                if (initialLesson != null) {
-                    // Wait until load() has produced a Ready state before jumping, otherwise
-                    // the deep-link is lost to the initial Loading state.
-                    while (vm.state.value !is LanguageUiState.Ready) { kotlinx.coroutines.delay(50) }
+        }
+        is LanguageUiState.Empty, is LanguageUiState.Failed ->
+            Box(Modifier.fillMaxSize().background(C.Ground), Alignment.Center) {
+                Text("No phrases yet for this language.", style = LgBody, color = C.Ink)
+            }
+        is LanguageUiState.Ready -> {
+            val reduceMotion = rememberReduceMotion()
+            var replay by rememberSaveable(code) { mutableStateOf(false) }
+            // An explicit replay (sound-check icon) always wins over a prior dismissal.
+            val briefing = s.sound != null && (replay || (!briefingDismissed && !s.soundAcked))
+            val openLesson = initialLesson
+            var expandedSection by rememberSaveable(code) { mutableStateOf<String?>(null) }
+            var jumped by rememberSaveable(code) { mutableStateOf(false) }
+            var showToLocal by rememberSaveable(code) { mutableStateOf(false) }
+
+            BackHandler {
+                if (briefing) onBriefingDismiss() else onBack()
+            }
+            fun dismissBriefing() { replay = false; onBriefingDismiss() }
+            LaunchedEffect(s, initialLesson, initialPhraseId) {
+                if (!jumped && initialLesson != null && initialPhraseId != null && s.phrases.isNotEmpty()) {
                     vm.jumpTo(initialLesson, initialPhraseId)
-                    openLesson = initialLesson
+                    jumped = true
                 }
             }
 
-            val themes = s.phrases.map { it.theme }.distinct().sorted()
-            Box(Modifier.fillMaxSize().worldMapDots()) {
-                Column(Modifier.padding(horizontal = Spacing.Screen).fillMaxSize()) {
+            Box(Modifier.fillMaxSize().background(C.Ground)) {
+                Crossfade(targetState = briefing,
+                    animationSpec = if (reduceMotion) snap() else tween(LgMotion.CONTENT),
+                    label = "briefing") { showingBriefing ->
+                if (showingBriefing) {
+                    BriefingScreen(
+                        sound = s.sound!!,
+                        languageName = s.name.ifBlank { code.uppercase() },
+                        onDismiss = { dismissBriefing() },
+                        onAck = { vm.acknowledgeSound(); dismissBriefing() }
+                    )
+                } else Column(Modifier.padding(horizontal = Spacing.Screen).fillMaxSize()) {
                     KTopBar(
-                        if (openLesson == null) s.name.ifBlank { code.uppercase() } else "Lesson",
-                        onBack = { if (openLesson != null) openLesson = null else onBack() },
+                        if (openLesson == null) s.name.ifBlank { code.uppercase() } else title(s.phrases, openLesson!!),
+                        onBack = onBack,
                         actions = if (openLesson == null) {
                             {
-                                Box(Modifier.size(Spacing.MinTarget).kraftClick(onSearch), Alignment.Center) {
-                                    Icon(TablerIcons.Search, "Search", Modifier.size(24.dp), LangColors.Ink)
+                                Box(Modifier.size(Spacing.MinTap).kraftClick({ replay = true }), Alignment.Center) {
+                                    Icon(TablerIcons.WaveSine, "Sound check", Modifier.size(22.dp), C.Ink)
                                 }
-                                Box(Modifier.size(Spacing.MinTarget).kraftClick(onHard), Alignment.Center) {
-                                    Icon(TablerIcons.TablerStar, "Hard", Modifier.size(24.dp), LangColors.Ink)
+                                Box(Modifier.size(Spacing.MinTap).kraftClick(onSearch), Alignment.Center) {
+                                    Icon(TablerIcons.Search, "Search", Modifier.size(22.dp), C.Ink)
+                                }
+                                Box(Modifier.size(Spacing.MinTap).kraftClick(onHard), Alignment.Center) {
+                                    Icon(TablerIcons.TablerStar, "Hard", Modifier.size(22.dp), C.Ink)
                                 }
                             }
                         } else {
                             {
-                                val p = s.phrases.filter { it.theme == openLesson }
-                                    .getOrNull(s.index.coerceIn(0, (s.phrases.filter { it.theme == openLesson }.size - 1).coerceAtLeast(0)))
-                                val isStarred = p != null && p.id in s.starred
-                                Box(Modifier.size(Spacing.MinTarget).kraftClick({ if (p != null) vm.toggleStar(p.id) }), Alignment.Center) {
-                                    Icon(Icons.Filled.Star,
-                                        if (isStarred) "Remove from hard" else "Mark as hard",
-                                        Modifier.size(24.dp), LangColors.Accent)
-                                }
+                                val lessonPhrases = s.phrases.filter { it.theme == openLesson }
+                                val p = lessonPhrases.getOrNull(s.index.coerceIn(0, (lessonPhrases.size - 1).coerceAtLeast(0)))
+                                StarToggle(isStarred = p != null && p.id in s.starred,
+                                    onClick = { if (p != null) vm.toggleStar(p.id) })
                             }
                         }
                     )
+
+                    val themes = s.phrases.map { it.theme }.distinct().sorted()
+                    val lessonVisible = if (openLesson != null) s.phrases.filter { it.theme == openLesson } else emptyList()
+                    val lessonPos = if (lessonVisible.isNotEmpty()) s.index.coerceIn(0, lessonVisible.size - 1) else 0
+
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
                         if (openLesson == null) {
-                            item {
-                                KLabel("QUICK ACCESS", color = LangColors.Accent)
-                                Spacer(Modifier.height(Spacing.S))
-                                KSecondary("Sound check", { replay = true })
-                                Spacer(Modifier.height(Spacing.S))
-                                KSecondary("Numbers", { onNumbers(code) })
-                                Spacer(Modifier.height(Spacing.M))
-                                KLabel("19 LANGUAGES · 35 LESSONS", color = LangColors.Muted)
-                                Spacer(Modifier.height(Spacing.S))
-                            }
-                            SECTIONS.forEach { section ->
+                            SECTIONS.forEachIndexed { sectionNumber, section ->
                                 val lessons = themes.filter { it in section.ids }
                                 if (lessons.isNotEmpty()) {
+                                    val expanded = expandedSection == section.name
                                     item(key = "s-${section.name}") {
-                                        SectionCard(section.name, section.icon, lessons.size) {
-                                            vm.setTheme(lessons.first())
-                                            openLesson = lessons.first()
+                                        SectionCard("%02d".format(sectionNumber + 1), section.name,
+                                            section.subtitle, section.icon, lessons.size, expanded) {
+                                            expandedSection = if (expanded) null else section.name
                                         }
                                     }
-                                    items(lessons, key = { "l-$it" }) { t ->
-                                        val serial = themes.indexOf(t) + 1
-                                        LedgerRow("%02d".format(serial), title(s.phrases, t), "[${s.phrases.count { it.theme == t }}]",
-                                            { vm.setTheme(t); openLesson = t })
+                                    if (expanded) {
+                                        itemsIndexed(lessons, key = { _, t -> "l-$t" }) { i, t ->
+                                            AnimatedVisibility(visible = true,
+                                                enter = enterVertical(LgMotion.FEEDBACK, reduceMotion),
+                                                exit = exitVertical(LgMotion.PRESS, reduceMotion)) {
+                                                LedgerRow(
+                                                    index = "%02d".format(themes.indexOf(t) + 1),
+                                                    title = title(s.phrases, t),
+                                                    meta = "${s.phrases.count { it.theme == t }}",
+                                                    showDivider = i < lessons.lastIndex,
+                                                    onClick = { vm.setTheme(t); onOpenLesson(t) }
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
                         } else {
-                            val visible = s.phrases.filter { it.theme == openLesson }
-                            val pos = s.index.coerceIn(0, (visible.size - 1).coerceAtLeast(0))
                             item {
-                                Box(Modifier.background(LangColors.Accent, androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
-                                    .padding(horizontal = Spacing.S, vertical = Spacing.Xs)) {
-                                    KLabel("%02d / %02d".format(pos + 1, visible.size), color = LangColors.Ground)
-                                }
+                                Text("%02d / %02d".format(lessonPos + 1, lessonVisible.size),
+                                    style = LgFootnote, color = C.Accent)
                                 Spacer(Modifier.height(Spacing.M))
                             }
-                            if (visible.isEmpty()) item { Text("No phrases here.", color = LangColors.Muted) }
-                            else {
+                            if (lessonVisible.isEmpty()) item {
+                                Text("No phrases here.", style = LgBody, color = C.Muted)
+                            } else {
                                 item {
-                                    val p = visible[pos]
-                                    SignalRow(
-                                        index = pos + 1,
-                                        english = p.english,
-                                        romanization = p.romanization,
-                                        youSay = p.youSay,
-                                        tip = p.soundTip,
-                                        note = if (p.note.isNotBlank() && !p.note.equals(p.anchor?.substringAfter(": "), true)) p.note else "",
-                                        meta = "${code.uppercase()} · %02d/35 · ${p.checked}".format(themes.indexOf(openLesson) + 1),
-                                        showStar = false
-                                    )
-                                    Spacer(Modifier.height(Spacing.M))
-                                    KStepper(pos + 1, visible.size, { vm.prev() }, { vm.next() })
+                                    AnimatedContent(
+                                        targetState = lessonPos,
+                                        transitionSpec = {
+                                            val forward = targetState >= initialState
+                                            enterStep(reduceMotion, forward) togetherWith exitStep(reduceMotion, forward)
+                                        },
+                                        label = "phrase"
+                                    ) { pos ->
+                                        val p = lessonVisible[pos]
+                                        if (showToLocal) {
+                                            Column(Modifier.fillMaxWidth().heightIn(min = 320.dp)
+                                                .kraftClick { showToLocal = false },
+                                                verticalArrangement = Arrangement.Center,
+                                                horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Text(p.youSay.replace("-", "-\u200B"),
+                                                    style = LgRomanization.copy(fontSize = 52.sp),
+                                                    color = C.Accent, textAlign = TextAlign.Center)
+                                                Spacer(Modifier.height(Spacing.M))
+                                                Text("Tap to return", style = LgFootnote, color = C.Muted)
+                                            }
+                                        } else {
+                                            Column(Modifier.fillMaxWidth()) {
+                                                SignalRow(
+                                                    english = p.english,
+                                                    romanization = p.romanization,
+                                                    youSay = p.youSay,
+                                                    tip = p.soundTip,
+                                                    note = if (p.note.isNotBlank() && !p.note.equals(p.anchor?.substringAfter(": "), true)) p.note else "",
+                                                    meta = "${p.source} · ${p.checked}"
+                                                )
+                                                Spacer(Modifier.height(Spacing.Xs))
+                                                Text("Tap to show to a local", style = LgHeadline, color = C.Accent,
+                                                    modifier = Modifier.heightIn(min = Spacing.MinTap)
+                                                        .kraftClick { showToLocal = true })
+                                                Spacer(Modifier.height(Spacing.S))
+                                                Text("Notation guide", style = LgFootnote,
+                                                    color = C.Accent,
+                                                    modifier = Modifier.heightIn(min = Spacing.MinTap)
+                                                        .kraftClick(onGuide))
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                    if (openLesson != null && lessonVisible.isNotEmpty()) {
+                        Spacer(Modifier.height(Spacing.S))
+                        KStepper(lessonPos + 1, lessonVisible.size, { vm.prev() }, { vm.next() })
+                        Spacer(Modifier.height(Spacing.S))
+                    }
+                }
                 }
             }
         }
@@ -184,55 +262,80 @@ fun LanguageScreen(
 }
 
 @Composable
-private fun SectionCard(name: String, icon: ImageVector, count: Int, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().kraftPanel().kraftClick(onClick).padding(Spacing.M), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).background(LangColors.SurfaceAlt, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)), Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = LangColors.Accent, modifier = Modifier.size(22.dp))
+private fun BriefingScreen(
+    sound: SoundCheck, languageName: String,
+    onDismiss: () -> Unit, onAck: () -> Unit
+) {
+    val C = LocalPalette.current
+    Column(Modifier.fillMaxSize()) {
+        KTopBar("Sound check", onBack = onDismiss,
+            actions = {
+                Text("Not now", style = LgCallout, color = C.Accent,
+                    modifier = Modifier.heightIn(min = Spacing.MinTap).kraftClick(onDismiss)
+                        .padding(horizontal = Spacing.Xs))
+            })
+        Column(Modifier.fillMaxWidth().weight(1f)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.Screen),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            Text("Ready for $languageName", style = LgTitle1, color = C.Ink)
+            Text("A few key tips before you start.", style = LgSubhead, color = C.Muted)
+            Spacer(Modifier.height(Spacing.Xs))
+            BriefBlock("New sounds", sound.newSounds, TablerIcons.WaveSine)
+            BriefBlock("Rhythm & politeness", "${sound.rhythm} — ${sound.registerFirst}", null)
+            BriefBlock("Trap", sound.trap, TablerIcons.AlertTriangle)
+            Spacer(Modifier.height(Spacing.S))
         }
-        Spacer(Modifier.width(Spacing.S))
-        Text(name, style = LangTypography.titleMedium, color = LangColors.Ink, modifier = Modifier.weight(1f), maxLines = 1)
-        KLabel("($count)", color = LangColors.Accent)
-        Spacer(Modifier.width(Spacing.S))
-        Icon(TablerIcons.ChevronRight, contentDescription = null, tint = LangColors.Muted, modifier = Modifier.size(20.dp))
-    }
-    Spacer(Modifier.height(Spacing.S))
-}
-
-@Composable
-private fun SoundCheckView(name: String, sound: SoundCheck, onBack: () -> Unit, onAck: () -> Unit) {
-    Box(Modifier.fillMaxSize().worldMapDots()) {
-        Column(Modifier.padding(horizontal = Spacing.Screen).fillMaxSize()) {
-            KTopBar(name, onBack)
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
-                Spacer(Modifier.height(Spacing.S))
-                Text("BE READY", style = LangTypography.displayLarge, color = LangColors.Ink)
-                Text("for Any Destination", style = LangTypography.titleLarge, color = LangColors.Accent)
-                Spacer(Modifier.height(Spacing.S))
-                Text("A few tips before you begin.", style = LangTypography.bodyMedium, color = LangColors.Muted)
-                Spacer(Modifier.height(Spacing.S))
-                BriefBlock("NEW SOUNDS", sound.newSounds, TablerIcons.WaveSine)
-                BriefBlock("RHYTHM & POLITENESS", "${sound.rhythm} — ${sound.registerFirst}", TablerIcons.Activity)
-                BriefBlock("TRAP", sound.trap, TablerIcons.AlertTriangle)
-                Spacer(Modifier.height(Spacing.S))
-                KPrimary("ACKNOWLEDGE & ENTER QUEUE", onAck)
-                Spacer(Modifier.height(Spacing.M))
-            }
+        Column(Modifier.fillMaxWidth().background(C.Surface)
+            .padding(horizontal = Spacing.Screen, vertical = Spacing.S)) {
+            KPrimary("Acknowledge", onAck)
         }
     }
 }
 
 @Composable
-private fun BriefBlock(label: String, body: String, icon: ImageVector) {
-    Row(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.M)) {
-        Box(Modifier.size(34.dp).background(LangColors.SurfaceAlt, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)), Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = LangColors.Accent, modifier = Modifier.size(20.dp))
+private fun BriefBlock(label: String, body: String, icon: ImageVector?) {
+    val C = LocalPalette.current
+    Row(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.S)) {
+        Box(Modifier.size(Spacing.MinTap).background(C.SurfaceAlt,
+            androidx.compose.foundation.shape.RoundedCornerShape(Spacing.Radius)), Alignment.Center) {
+            if (icon != null) Icon(icon, contentDescription = null, tint = C.Accent,
+                modifier = Modifier.size(22.dp))
+            else Icon(TablerIcons.World, contentDescription = null, tint = C.Muted,
+                modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(Spacing.S))
         Column(Modifier.weight(1f)) {
-            KLabel(label, color = LangColors.Accent)
+            Text(label, style = LgHeadline, color = C.Ink)
             Spacer(Modifier.height(Spacing.Xs))
-            Text(body, style = LangTypography.bodySmall, color = LangColors.Ink)
+            Text(body, style = LgSubhead, color = C.Muted)
         }
+    }
+}
+
+@Composable
+private fun SectionCard(number: String, name: String, subtitle: String, icon: ImageVector,
+                        count: Int, expanded: Boolean, onClick: () -> Unit) {
+    val C = LocalPalette.current
+    val rotation by animateFloatAsState(if (expanded) 90f else 0f,
+        animationSpec = lgTween(LgMotion.DISCLOSURE), label = "disclosure")
+    Row(Modifier.fillMaxWidth().heightIn(min = Spacing.MinTap).kraftPanel().kraftClick(onClick)
+        .padding(Spacing.S), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(Spacing.MinTap).background(C.SurfaceAlt,
+            androidx.compose.foundation.shape.RoundedCornerShape(Spacing.Radius)), Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = C.Accent, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(Spacing.S))
+        Column(Modifier.weight(1f)) {
+                Text("$number  ${name.replaceFirstChar { it.uppercase() }}",
+                style = LgCallout.copy(fontWeight = FontWeight.SemiBold),
+                color = C.Ink, maxLines = 1)
+            Text(subtitle, style = LgFootnote, color = C.Muted, maxLines = 1)
+        }
+        Text("$count", style = LgFootnote, color = C.Accent)
+        Spacer(Modifier.width(Spacing.S))
+        Icon(TablerIcons.ChevronRight, contentDescription = if (expanded) "Collapse" else "Expand",
+            tint = C.Muted,
+            modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = rotation })
     }
 }

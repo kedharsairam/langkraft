@@ -1,12 +1,15 @@
 package com.kedharsairam.langkraft.data
 
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.kedharsairam.langkraft.userDataStore
 import android.content.Context
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 
 class UserStateRepository(private val context: Context) {
     fun position(lang: String, theme: Int): Flow<Int> =
@@ -15,11 +18,6 @@ class UserStateRepository(private val context: Context) {
     suspend fun savePosition(lang: String, theme: Int, index: Int) {
         context.userDataStore.edit { it[Key.pos(lang, theme)] = index.toString() }
     }
-
-    fun positionsFor(lang: String): Flow<Map<Int, Int>> =
-        context.userDataStore.data.map { prefs ->
-            (1..125).mapNotNull { t -> prefs[Key.pos(lang, t)]?.toIntOrNull()?.let { t to it } }.toMap()
-        }
 
     /** The set of lessons actually opened — the honest basis for "lessons studied". */
     fun visited(lang: String): Flow<Set<Int>> =
@@ -51,11 +49,8 @@ class UserStateRepository(private val context: Context) {
         }
     }
 
-    fun note(lang: String, phraseId: String): Flow<String> =
-        context.userDataStore.data.map { it[Key.note(lang, phraseId)] ?: "" }
-
-    suspend fun saveNote(lang: String, phraseId: String, text: String) {
-        context.userDataStore.edit { it[Key.note(lang, phraseId)] = text }
+    suspend fun clearStarred(lang: String) {
+        context.userDataStore.edit { it.remove(Key.star(lang)) }
     }
 
     fun soundAcked(lang: String): Flow<Boolean> =
@@ -69,13 +64,60 @@ class UserStateRepository(private val context: Context) {
         context.userDataStore.data.map { prefs ->
             codes.associateWith { prefs[Key.star(it)] ?: emptySet() }
         }
+
+    /** Live count of sound checks acknowledged, across every language. */
+    fun acknowledgedCount(): Flow<Int> = context.userDataStore.data.map { prefs ->
+        prefs.asMap().keys.count { it.name.startsWith("ack_") && prefs[it] == "1" }
+    }
+
+    /** Accessibility preferences, persisted like the rest of the user state. */
+    fun reduceMotion(): Flow<Boolean> = context.userDataStore.data.map {
+        it[Key.reduceMotion] ?: false   // follow system by default; explicit override when set
+    }
+
+    fun hapticsEnabled(): Flow<Boolean> = context.userDataStore.data.map {
+        it[Key.haptics] ?: true
+    }
+
+    suspend fun userHasMotionOverride(): Boolean = context.userDataStore.data.map {
+        it.contains(Key.reduceMotion)
+    }.first()
+
+    suspend fun setReduceMotion(enabled: Boolean?) {
+        context.userDataStore.edit { prefs ->
+            if (enabled == null) prefs.remove(Key.reduceMotion) else prefs[Key.reduceMotion] = enabled
+        }
+    }
+
+    suspend fun setHaptics(enabled: Boolean) {
+        context.userDataStore.edit { it[Key.haptics] = enabled }
+    }
+
+    /** Confidence tags for the Hard review queue — no scores, just again/steady/easy. */
+    fun confidence(lang: String, phraseId: String): Flow<String?> = context.userDataStore.data.map {
+        it[Key.conf(lang, phraseId)]
+    }
+
+    suspend fun setConfidence(lang: String, phraseId: String, level: String) {
+        context.userDataStore.edit { it[Key.conf(lang, phraseId)] = level }
+    }
+
+    /** Reset only the sound-check acknowledgements — nothing else in the store is touched. */
+    suspend fun resetSoundChecks() {
+        context.userDataStore.edit { prefs: MutablePreferences ->
+            val ackKeys = prefs.asMap().keys.filter { it.name.startsWith("ack_") }
+            ackKeys.forEach { prefs.remove(it) }
+        }
+    }
 }
 
 private object Key {
     fun pos(lang: String, theme: Int) = stringPreferencesKey("pos_${lang}_t$theme")
     fun visited(lang: String) = stringSetPreferencesKey("visited_$lang")
     fun star(lang: String) = stringSetPreferencesKey("star_$lang")
-    fun note(lang: String, phraseId: String) = stringPreferencesKey("note_${lang}_$phraseId")
+    fun conf(lang: String, phraseId: String) = stringPreferencesKey("conf_${lang}_$phraseId")
     val lastLang = stringPreferencesKey("last_lang")
+    val reduceMotion = androidx.datastore.preferences.core.booleanPreferencesKey("reduce_motion")
+    val haptics = androidx.datastore.preferences.core.booleanPreferencesKey("haptics")
     fun soundAck(lang: String) = stringPreferencesKey("ack_$lang")
 }

@@ -24,13 +24,17 @@ def _walk_strings(obj):
             yield from _walk_strings(v)
 
 
-def is_latin_script(s):
+def is_latin_script(s, allow_telugu=False):
+    """Latin text; Telugu is a sound reference and only valid in soundTip/note."""
     for c in s:
         if not c.isalpha():
             continue
         name = unicodedata.name(c, "")
-        if "LATIN" not in name:
-            return False
+        if "LATIN" in name:
+            continue
+        if allow_telugu and "TELUGU" in name:
+            continue
+        return False
     return True
 
 
@@ -50,6 +54,13 @@ def validate(code):
             continue
     if not (MIN_ROWS <= len(rows) <= MAX_ROWS):
         errors.append(f"row count {len(rows)} outside {MIN_ROWS}-{MAX_ROWS}")
+    # README promises sequential unique IDs; enforce it (was never checked).
+    ids = [r.get("id") for r in rows]
+    if len(ids) != len(set(ids)):
+        errors.append("duplicate phrase IDs")
+    expected_ids = [f"{code}-{n:03d}" for n in range(1, len(rows) + 1)]
+    if ids != expected_ids:
+        errors.append("phrase IDs are not sequential from 001")
     lessons = {r.get("theme") for r in rows}
     if lessons != EXPECTED_LESSONS:
         errors.append(f"lesson set mismatch: missing {sorted(EXPECTED_LESSONS - lessons)}, extra {sorted(lessons - EXPECTED_LESSONS)}")
@@ -74,11 +85,20 @@ def validate(code):
             errors.append(f"row {i}: youSay has no CAPS stress")
         if not re.fullmatch(r"[A-Za-zÀ-ɏ'’.\- ]+", ys):
             errors.append(f"row {i}: youSay has unexpected characters")
-        # Telugu characters are allowed in soundTip/note as sound references,
-        # but the target language must never appear as a native script.
-        for field in ("english", "romanization", "youSay"):
-            if not is_latin_script(str(r.get(field, ""))):
+        # No target-language script may be shown anywhere in the app. Telugu is allowed
+        # only as a sound reference. Check EVERY displayed field, including soundTip and
+        # note — a script leak in a tip is still a script leak the user can see.
+        for field in ("english", "romanization", "youSay", "soundTip", "note"):
+            value = str(r.get(field, ""))
+            if not is_latin_script(value, allow_telugu=field in ("soundTip", "note")):
                 errors.append(f"row {i}: {field} contains a non-Latin script")
+            for c in value:
+                if not c.isalpha():
+                    continue
+                name = unicodedata.name(c, "")
+                if "LATIN" not in name and not (field in ("soundTip", "note") and "TELUGU" in name):
+                    errors.append(f"row {i}: {field} has native script {c!r}")
+                    break
     for extra, loader in (("numbers", True), ("soundcheck", False)):
         p = os.path.join(BASE, f"{extra}-{code}.json")
         if not os.path.exists(p):

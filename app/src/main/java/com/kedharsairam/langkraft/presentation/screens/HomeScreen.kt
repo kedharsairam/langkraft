@@ -1,78 +1,96 @@
 package com.kedharsairam.langkraft.presentation.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kedharsairam.langkraft.presentation.components.*
 import com.kedharsairam.langkraft.presentation.components.ReloadOnResume
 import com.kedharsairam.langkraft.presentation.theme.*
+import com.kedharsairam.langkraft.presentation.theme.LocalPalette
 import com.kedharsairam.langkraft.presentation.viewmodels.HomeUiState
 import com.kedharsairam.langkraft.presentation.viewmodels.HomeViewModel
-import compose.icons.TablerIcons
-import compose.icons.tablericons.Search
-import compose.icons.tablericons.Star
-import compose.icons.tablericons.PlayerPlay
 
+/** Home is the Languages tab root: standard nav bar, large title, grouped phrase counts. */
 @Composable
-fun HomeScreen(onLang: (String) -> Unit, onSearch: () -> Unit, onHard: () -> Unit, vm: HomeViewModel = viewModel()) {
-    val state by vm.state.collectAsState()
-    ReloadOnResume { vm.load() }
-    Box(Modifier.fillMaxSize().worldMapDots()) {
-        when (val s = state) {
-            HomeUiState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { KLabel("LOADING…") }
-            is HomeUiState.Failed -> Column(Modifier.fillMaxSize().padding(horizontal = Spacing.Screen),
-                verticalArrangement = Arrangement.Center) {
-                Text("Could not load languages.", color = LangColors.Ink)
-                Spacer(Modifier.height(Spacing.S)); KSecondary("RETRY", { vm.load() })
+fun HomeScreen(
+    onLang: (String) -> Unit,
+    onAbout: () -> Unit,
+    showBrand: Boolean = true,
+    vm: HomeViewModel = viewModel()
+) {
+    val C = LocalPalette.current
+    val state by vm.state.collectAsStateWithLifecycle()
+    ReloadOnResume { vm.refresh() }
+
+    Column(Modifier.fillMaxSize().background(C.Ground).padding(horizontal = Spacing.Screen)) {
+        // Navigation bar — brand mark leads to About; large title names this section.
+        Row(Modifier.fillMaxWidth().heightIn(min = Spacing.MinTarget),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (showBrand) {
+                Box(Modifier.size(Spacing.MinTap).kraftClick(onAbout)
+                    .semantics { contentDescription = "Options" }, Alignment.Center) {
+                    BrandMark(36.dp)
+                }
+                Spacer(Modifier.width(Spacing.S))
             }
-            is HomeUiState.Ready -> LazyColumn(
-                Modifier.fillMaxSize().padding(horizontal = Spacing.Screen)
-            ) {
-                // Everything — brand block, quick access, language lists — lives in one
-                // scroll container so short viewports (landscape) can reach every row.
-                item {
-                    Column(Modifier.fillMaxWidth().padding(top = Spacing.M), horizontalAlignment = Alignment.CenterHorizontally) {
-                        GlobeMark(58.dp)
-                        Spacer(Modifier.height(Spacing.S))
-                        Text("Langkraft", style = LangTypography.displayLarge, color = LangColors.Ink)
-                        Spacer(Modifier.height(2.dp))
-                        Text("Travel. Speak. Anywhere.", style = LangTypography.bodyMedium.copy(
-                            fontFamily = KraftFonts.Serif), color = LangColors.Accent)
-                        Spacer(Modifier.height(Spacing.M))
+            Text("Languages",
+                style = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f) LgTitle1 else LgLargeTitle,
+                color = C.Ink,
+                modifier = Modifier.weight(1f).semantics { heading() }, maxLines = 1)
+        }
+        Spacer(Modifier.height(Spacing.Xs))
+        Text("Works offline · No permissions · No tracking",
+            style = LgFootnote, color = C.Muted,
+            modifier = Modifier.semantics { contentDescription = "Works fully offline with no permissions or tracking" })
+        Spacer(Modifier.height(Spacing.S))
+
+        when (val s = state) {
+            HomeUiState.Loading -> Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(color = C.Accent)
+                    Spacer(Modifier.height(Spacing.M))
+                    Text("Loading languages", style = LgBody, color = C.Muted)
+                }
+            }
+            is HomeUiState.Failed -> Column(Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.Center) {
+                Text("Could not load languages.", style = LgBody, color = C.Ink)
+                Spacer(Modifier.height(Spacing.S))
+                KSecondary("Retry", { vm.load() })
+            }
+            is HomeUiState.Ready -> {
+                val committed = s.languages.filter { it.status == "committed" }.sortedBy { it.name }
+                val bench = s.languages.filter { it.status != "committed" }.sortedBy { it.name }
+                if (s.languages.isEmpty()) {
+                    Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
+                        Text("No languages available.", style = LgBody, color = C.Muted)
+                    }
+                } else LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                    item { PlainSectionHeader("Ready", committed.size) }
+                    itemsIndexed(committed, key = { _, info -> info.code }) { i, info ->
+                        SignalLanguageRow(info.name, "${s.phraseCounts[info.code] ?: 0}",
+                            showDivider = i < committed.lastIndex) { onLang(info.code) }
+                    }
+                    item { Spacer(Modifier.height(Spacing.M)); PlainSectionHeader("More languages", bench.size) }
+                    itemsIndexed(bench, key = { _, info -> info.code }) { i, info ->
+                        SignalLanguageRow(info.name, "${s.phraseCounts[info.code] ?: 0}",
+                            showDivider = i < bench.lastIndex) { onLang(info.code) }
                     }
                 }
-                item {
-                    KLabel("QUICK ACCESS", color = LangColors.Accent)
-                    Spacer(Modifier.height(Spacing.S))
-                    val resume = s.continue_?.first
-                    KListButton("Search all", TablerIcons.Search, onSearch)
-                    Spacer(Modifier.height(Spacing.S))
-                    KListButton("Hard", TablerIcons.Star, onHard)
-                    Spacer(Modifier.height(Spacing.S))
-                    KListButton("Resume", TablerIcons.PlayerPlay, { if (resume != null) onLang(resume) else onSearch() })
-                    Spacer(Modifier.height(Spacing.M))
-                }
-                item { SignalSection("Committed", s.languages.count { it.status == "committed" }) }
-                val committed = s.languages.filter { it.status == "committed" }.sortedBy { it.name }
-                items(committed, key = { it.code }) { info ->
-                    SignalLanguageRow(committed.indexOf(info) + 1, info.name,
-                        "[${s.phraseCounts[info.code] ?: 0}]", 0f) { onLang(info.code) }
-                }
-                item { Spacer(Modifier.height(Spacing.M)); SignalSection("Bench", s.languages.count { it.status != "committed" }) }
-                val bench = s.languages.filter { it.status != "committed" }.sortedBy { it.name }
-                items(bench, key = { it.code }) { info ->
-                    SignalLanguageRow(bench.indexOf(info) + 1, info.name,
-                        "[${s.phraseCounts[info.code] ?: 0}]", 0f) { onLang(info.code) }
-                }
-                item { Spacer(Modifier.height(Spacing.M)); KLabel("OFFLINE · ZERO PERMISSIONS · 19 LANGUAGES") }
             }
         }
     }

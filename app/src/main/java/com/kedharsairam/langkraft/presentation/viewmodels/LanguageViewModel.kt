@@ -38,8 +38,11 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<LanguageUiState> = _state.asStateFlow()
     private var lang: String = ""
 
-    fun load(code: String) {
+    private var pendingTheme: Int = 1
+
+    fun load(code: String, initialTheme: Int = 1) {
         lang = code
+        pendingTheme = initialTheme
         viewModelScope.launch {
             _state.value = LanguageUiState.Loading
             val phrases = when (val r = store.phrases(code)) {
@@ -54,14 +57,14 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
             val sound = (store.soundCheck(code) as? DomainResult.Success)?.data
             val name = (store.catalog() as? DomainResult.Success)?.data?.firstOrNull { it.code == code }?.name ?: code.uppercase()
             repo.saveLastLang(code)
-            val savedThemePos = repo.position(code, 1).first()
+            val savedThemePos = repo.position(code, pendingTheme).first()
             val savedStar = repo.starred(code).first()
             val acked = repo.soundAcked(code).first()
-            // Landing on a language shows lesson 1 — count it as visited too,
-            // so the deep-link and normal paths produce the same progress.
-            repo.markVisited(code, 1)
+            // Credit only the lesson actually being opened (deep link N or plain open 1).
+            repo.markVisited(code, pendingTheme)
             _state.value = LanguageUiState.Ready(
-                phrases = phrases, name = name, theme = 1, index = savedThemePos.coerceIn(0, phrases.size - 1),
+                phrases = phrases, name = name, theme = pendingTheme,
+                index = savedThemePos.coerceIn(0, (phrases.filter { it.theme == pendingTheme }.size - 1).coerceAtLeast(0)),
                 starred = savedStar, sound = sound, soundAcked = acked
             )
         }
@@ -104,8 +107,9 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value as? LanguageUiState.Ready ?: return
         val list = s.phrases.filter { it.theme == theme }
         if (list.isEmpty()) return
-        val raw = phraseId?.let { id -> list.indexOfFirst { it.id == id } } ?: 0
-        val n = raw.coerceAtLeast(0).coerceIn(0, list.size - 1)
+        val n = if (phraseId != null) {
+            list.indexOfFirst { it.id == phraseId }.coerceAtLeast(0).coerceIn(0, list.size - 1)
+        } else s.index.coerceIn(0, list.size - 1)
         _state.value = s.copy(theme = theme, index = n, query = "")
         viewModelScope.launch {
             repo.markVisited(lang, theme)

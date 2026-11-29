@@ -1,0 +1,15 @@
+package com.kedharsairam.langkraft.navigation
+
+import kotlinx.serialization.Serializable
+
+/** Type-safe destinations — no string route literals in the app. */
+@Serializable data object Home
+@Serializable data object Search
+@Serializable data object Hard
+@Serializable data object Options
+@Serializable data object Credits
+@Serializable data object Guide
+@Serializable data object NumbersLanguages
+
+@Serializable data class Language(val code: String, val lesson: Int? = null, val phrase: String? = null)
+@Serializable data class Numbers(val code: String)

@@ -50,10 +50,3 @@ fun prevIndex(current: Int, total: Int): Int = if (total <= 0) 0 else (current -
 
 fun progressLabel(done: Int, total: Int): String = "$done/$total"
 
-// Style guide enforcement for "You say: " — stress must be in CAPS, at least one capital chunk.
-fun isValidYouSay(s: String): Boolean {
-    val trimmed = s.trim()
-    if (trimmed.length < 2) return false
-    // Must contain at least one uppercase letter (stress marker)
-    return trimmed.any { it.isUpperCase() }
-}

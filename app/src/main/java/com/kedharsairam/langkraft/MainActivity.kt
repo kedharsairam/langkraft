@@ -1,103 +1,306 @@
 package com.kedharsairam.langkraft
 
+import compose.icons.TablerIcons
+import compose.icons.tablericons.World
+import compose.icons.tablericons.Search
+import compose.icons.tablericons.Star
+import compose.icons.tablericons.Settings
+
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import android.os.Bundle
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.delay
-import com.kedharsairam.langkraft.presentation.screens.SplashScreen
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import com.kedharsairam.langkraft.navigation.*
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.toRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.kedharsairam.langkraft.data.UserStateRepository
+import com.kedharsairam.langkraft.presentation.components.LangBottomBar
+import com.kedharsairam.langkraft.presentation.components.LangTab
+import com.kedharsairam.langkraft.presentation.screens.OptionsScreen
+import com.kedharsairam.langkraft.presentation.screens.NumbersPickerScreen
+import com.kedharsairam.langkraft.presentation.screens.GuideScreen
+import com.kedharsairam.langkraft.presentation.screens.CreditsScreen
 import com.kedharsairam.langkraft.presentation.screens.HardScreen
 import com.kedharsairam.langkraft.presentation.screens.HomeScreen
 import com.kedharsairam.langkraft.presentation.screens.LanguageScreen
 import com.kedharsairam.langkraft.presentation.screens.NumbersScreen
 import com.kedharsairam.langkraft.presentation.screens.SearchScreen
 import com.kedharsairam.langkraft.presentation.theme.LangKraftTheme
+import com.kedharsairam.langkraft.presentation.theme.LocalPalette
+import com.kedharsairam.langkraft.presentation.theme.LangColors
+import com.kedharsairam.langkraft.presentation.theme.LocalHighContrast
+import com.kedharsairam.langkraft.presentation.theme.LgMotion
+import com.kedharsairam.langkraft.presentation.theme.LocalReduceMotionOverride
+import com.kedharsairam.langkraft.presentation.components.LocalHapticsEnabled
+import com.kedharsairam.langkraft.presentation.viewmodels.PreferencesViewModel
+import com.kedharsairam.langkraft.presentation.theme.enterHorizontal
+import com.kedharsairam.langkraft.presentation.theme.exitHorizontal
+import com.kedharsairam.langkraft.presentation.theme.rememberReduceMotion
+import com.kedharsairam.langkraft.presentation.theme.rememberReduceMotionAsState
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            val prefs: PreferencesViewModel = viewModel()
+            val prefState by prefs.state.collectAsStateWithLifecycle()
+            val systemReduce = rememberReduceMotionAsState()
+            val effectiveReduce = if (prefState.followSystemMotion) systemReduce else prefState.reduceMotion
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val hc = android.provider.Settings.Secure.getString(
+                context.contentResolver, "high_text_contrast_enabled") == "1"
+            val palette: com.kedharsairam.langkraft.presentation.theme.KraftPalette =
+                if (hc) LangColors.HighContrast else LangColors
             LangKraftTheme {
-                Surface(modifier = Modifier.fillMaxSize()) { LangKraftNav() }
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalReduceMotionOverride provides effectiveReduce,
+                    LocalHapticsEnabled provides prefState.haptics,
+                    LocalHighContrast provides hc,
+                    LocalPalette provides palette
+                ) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        LangKraftNav(onExit = { this@MainActivity.finishAffinity() })
+                    }
+                }
             }
         }
     }
 }
 
+/** Left-to-right position in the app, used to give every navigation a meaningful direction. */
+private fun navOrder(route: Any?): Int = when (route) {
+    is Home -> 0
+    is Language -> 1
+    is Search -> 2
+    is Hard -> 3
+    is NumbersLanguages, is Numbers -> 4
+    is Options -> 5
+    is Credits, is Guide -> 6
+    else -> 6
+}
+
+/** Tab taps reset to their root so Back never loops through stale screens. */
+private fun NavHostController.openTab(route: Any) {
+    navigate(route) {
+        // Official multi-back-stack tab pattern: each tab keeps its own stack.
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 @Composable
-fun LangKraftNav() {
+fun LangKraftNav(onExit: () -> Unit) {
     val nav = rememberNavController()
-    Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars)) {
-        // No bottom bar. Search/Hard live in top bar of Home + Language headers.
-        NavHost(navController = nav, startDestination = "splash", modifier = Modifier.weight(1f)) {
-            composable("splash") {
-                LaunchedEffect(Unit) {
-                    delay(1200)
-                    nav.navigate("home") { popUpTo("splash") { inclusive = true } }
-                }
-                SplashScreen()
+    val backStack by nav.currentBackStackEntryAsState()
+    var confirmExit by rememberSaveable { mutableStateOf(false) }
+    val reduceMotion = rememberReduceMotion()  // reads the provided override
+    var briefingDismissed by rememberSaveable { mutableStateOf(setOf<String>()) }
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as LangKraftApp
+    val repo = remember { UserStateRepository(app) }
+
+    val dest = backStack?.destination
+    val activeTab = when (dest?.route) {
+        com.kedharsairam.langkraft.navigation.Search::class.qualifiedName -> LangTab.SEARCH
+        com.kedharsairam.langkraft.navigation.Hard::class.qualifiedName -> LangTab.HARD
+        com.kedharsairam.langkraft.navigation.Options::class.qualifiedName,
+        com.kedharsairam.langkraft.navigation.Credits::class.qualifiedName,
+        com.kedharsairam.langkraft.navigation.Guide::class.qualifiedName,
+        com.kedharsairam.langkraft.navigation.Numbers::class.qualifiedName,
+        com.kedharsairam.langkraft.navigation.NumbersLanguages::class.qualifiedName -> LangTab.OPTIONS
+        else -> LangTab.LANGUAGES
+    }
+
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = Modifier.fillMaxSize()
+            .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars)
+    ) {
+    val wide = maxWidth >= 600.dp
+    Row(modifier = Modifier.fillMaxSize()) {
+        if (wide) LangNavRail(current = activeTab, onTab = { tab ->
+            when (tab) {
+                LangTab.LANGUAGES -> nav.openTab(Home)
+                LangTab.SEARCH -> nav.openTab(Search)
+                LangTab.HARD -> nav.openTab(Hard)
+                LangTab.OPTIONS -> nav.openTab(Options)
             }
-            composable("home") {
+        })
+        Column(modifier = Modifier.weight(1f)) {
+        Box(Modifier.weight(1f)) {
+        NavHost(
+            navController = nav,
+            startDestination = Home::class,
+            enterTransition = {
+                val forward = navOrder(targetState.destination.route) >= navOrder(initialState.destination.route)
+                enterHorizontal(LgMotion.ROUTE, fromRight = forward, reduce = reduceMotion)
+            },
+            exitTransition = {
+                val forward = navOrder(targetState.destination.route) >= navOrder(initialState.destination.route)
+                exitHorizontal(LgMotion.CONTENT, toRight = !forward, reduce = reduceMotion)
+            },
+            popEnterTransition = {
+                val forward = navOrder(targetState.destination.route) >= navOrder(initialState.destination.route)
+                enterHorizontal(LgMotion.ROUTE, fromRight = forward, reduce = reduceMotion)
+            },
+            popExitTransition = {
+                val forward = navOrder(targetState.destination.route) >= navOrder(initialState.destination.route)
+                exitHorizontal(LgMotion.CONTENT, toRight = !forward, reduce = reduceMotion)
+            }
+        ) {
+            composable<Home> {
                 HomeScreen(
-                    onLang = { code -> nav.navigate("lang/$code") },
-                    onSearch = { nav.navigate("search") },
-                    onHard = { nav.navigate("hard") }
+                    onLang = { code -> nav.navigate(Language(code)) },
+                    onAbout = { nav.openTab(Options) },
+                    showBrand = !wide
                 )
             }
-            composable("search") {
+            composable<Search> {
                 SearchScreen(
                     onOpenPhrase = { code, theme, phraseId ->
-                        nav.navigate("lang/$code?lesson=$theme&phrase=$phraseId")
+                        nav.navigate(Language(code, theme, phraseId))
                     },
                     onBack = { nav.popBackStack() }
                 )
             }
-            composable("hard") {
-                HardScreen(
-                    onBack = { nav.popBackStack() },
-                    onOpenPhrase = { code, theme, phraseId ->
-                        nav.navigate("lang/$code?lesson=$theme&phrase=$phraseId")
-                    }
-                )
+            composable<Hard> {
+                HardScreen(onBack = { nav.popBackStack() })
             }
-            composable("lang/{code}?lesson={lesson}&phrase={phrase}") { entry ->
-                val code = entry.arguments?.getString("code") ?: "spa"
-                val lesson = entry.arguments?.getString("lesson")?.toIntOrNull()
-                val phraseId = entry.arguments?.getString("phrase")
+            composable<Language> { entry ->
+                val args = entry.toRoute<Language>()
+                val code = args.code
+                val lesson = args.lesson
+                val phraseId = args.phrase
                 LanguageScreen(
                     code = code,
                     onBack = { nav.popBackStack() },
-                    onNumbers = { c -> nav.navigate("numbers/$c") },
-                    onSearch = { nav.navigate("search") },
-                    onHard = { nav.navigate("hard") },
+                    onSearch = { nav.openTab(Search) },
+                    onHard = { nav.openTab(Hard) },
                     initialLesson = lesson,
-                    initialPhraseId = phraseId
+                    initialPhraseId = phraseId,
+                    onOpenLesson = { theme -> nav.navigate(Language(code, theme)) },
+                    onGuide = { nav.navigate(Guide) },
+                    briefingDismissed = code in briefingDismissed,
+                    onBriefingDismiss = { briefingDismissed = briefingDismissed + code }
                 )
             }
-            // Legacy path without a phrase id (Home → language, section cards).
-            composable("lang/{code}") { entry ->
-                val code = entry.arguments?.getString("code") ?: "spa"
-                LanguageScreen(
-                    code = code,
+            composable<NumbersLanguages> {
+                NumbersPickerScreen(
                     onBack = { nav.popBackStack() },
-                    onNumbers = { c -> nav.navigate("numbers/$c") },
-                    onSearch = { nav.navigate("search") },
-                    onHard = { nav.navigate("hard") }
+                    onLanguage = { code -> nav.navigate(Numbers(code)) { launchSingleTop = true } }
                 )
             }
-            composable("numbers/{code}") { entry ->
-                val code = entry.arguments?.getString("code") ?: "spa"
+            composable<Numbers> { entry ->
+                val code = entry.toRoute<Numbers>().code
                 NumbersScreen(code = code, onBack = { nav.popBackStack() })
+            }
+            composable<Options> {
+                OptionsScreen(
+                    languageLabel = "Choose a language first",
+                    onNumbers = { nav.navigate(NumbersLanguages) { launchSingleTop = true } },
+                    onGuide = { nav.navigate(Guide) },
+                    onCredits = { nav.navigate(Credits) },
+                    onExit = { confirmExit = true }
+                )
+            }
+            composable<Credits> {
+                CreditsScreen(onBack = { nav.popBackStack() })
+            }
+            composable<Guide> {
+                GuideScreen(onBack = { nav.popBackStack() })
+            }
+        }
+        }
+        if (confirmExit) {
+            AlertDialog(
+                onDismissRequest = { confirmExit = false },
+                title = { Text("Close LangKraft?") },
+                text = { Text("This closes the app. Your languages and starred phrases stay saved.") },
+                confirmButton = {
+                    TextButton(onClick = { confirmExit = false; onExit() }) { Text("Close app") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmExit = false }) { Text("Cancel") }
+                }
+            )
+        }
+        if (!wide) LangBottomBar(
+            current = activeTab,
+            onTab = { tab ->
+                when (tab) {
+                    LangTab.LANGUAGES -> nav.openTab(Home)
+                    LangTab.SEARCH -> nav.openTab(Search)
+                    LangTab.HARD -> nav.openTab(Hard)
+                    LangTab.OPTIONS -> nav.openTab(Options)
+                }
+            },
+            // Long-press is a hard reset: clear the whole stack and land on the
+            // language list regardless of where the user is.
+            onLanguagesLongPress = {
+                confirmExit = false
+                nav.navigate(Home) {
+                    popUpTo<Home> { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+        )
+        } // Column (content)
+        } // Row
+    } // BoxWithConstraints
+} // LangKraftNav
+
+/** Left rail for wide windows — same four destinations as the bottom bar. */
+@Composable
+private fun LangNavRail(current: LangTab, onTab: (LangTab) -> Unit) {
+    val C = LocalPalette.current
+    val haptics = com.kedharsairam.langkraft.presentation.components.rememberKraftHaptics()
+    Column(Modifier.fillMaxHeight().width(88.dp)
+        .background(C.Surface),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(24.dp))
+        listOf(LangTab.LANGUAGES, LangTab.SEARCH, LangTab.HARD, LangTab.OPTIONS).forEach { tab ->
+            val tint = if (tab == current) C.Accent
+                       else C.Muted
+            Box(Modifier.size(64.dp, 56.dp)
+                .clickable(role = androidx.compose.ui.semantics.Role.Tab,
+                    onClick = { haptics.tick(); onTab(tab) })
+                .semantics { selected = tab == current },
+                Alignment.Center) {
+                when (tab) {
+                    LangTab.LANGUAGES -> androidx.compose.material3.Icon(TablerIcons.World,
+                        contentDescription = "Languages", modifier = Modifier.size(24.dp), tint = tint)
+                    LangTab.SEARCH -> androidx.compose.material3.Icon(TablerIcons.Search,
+                        contentDescription = "Search", modifier = Modifier.size(24.dp), tint = tint)
+                    LangTab.HARD -> androidx.compose.material3.Icon(TablerIcons.Star,
+                        contentDescription = "Hard", modifier = Modifier.size(24.dp), tint = tint)
+                    LangTab.OPTIONS -> androidx.compose.material3.Icon(TablerIcons.Settings,
+                        contentDescription = "Options", modifier = Modifier.size(24.dp), tint = tint)
+                }
             }
         }
     }

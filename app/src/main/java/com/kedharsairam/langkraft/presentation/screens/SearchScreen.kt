@@ -1,65 +1,169 @@
 package com.kedharsairam.langkraft.presentation.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kedharsairam.langkraft.domain.Phrase
 import com.kedharsairam.langkraft.presentation.components.*
 import com.kedharsairam.langkraft.presentation.theme.*
+import com.kedharsairam.langkraft.presentation.theme.LocalPalette
 import com.kedharsairam.langkraft.presentation.viewmodels.SearchUiState
 import com.kedharsairam.langkraft.presentation.viewmodels.SearchViewModel
+import compose.icons.TablerIcons
+import compose.icons.tablericons.Search as SearchGlyph
+import compose.icons.tablericons.X as CloseIcon
 
+/** Search tab root: one standard field, grouped results, one canonical phrase recipe. */
 @Composable
-fun SearchScreen(onOpenPhrase: (String, Int, String) -> Unit, onBack: (() -> Unit)? = null, vm: SearchViewModel = viewModel()) {
-    val state by vm.state.collectAsState()
-    var query by remember { mutableStateOf("") }
-    Box(Modifier.fillMaxSize().worldMapDots()) {
-        Column(Modifier.padding(horizontal = Spacing.Screen).fillMaxSize()) {
-            KTopBar("Search", onBack)
-            Spacer(Modifier.height(Spacing.S))
-            Box(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.M)) {
+fun SearchScreen(
+    onOpenPhrase: (String, Int, String) -> Unit,
+    onBack: (() -> Unit)? = null,
+    vm: SearchViewModel = viewModel()
+) {
+    val C = LocalPalette.current
+    val state by vm.state.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf("") }
+    var focused by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+
+    val borderColor by animateColorAsState(
+        targetValue = if (focused) C.Accent else C.Border,
+        animationSpec = lgTween(LgMotion.FEEDBACK), label = "searchBorder"
+    )
+    val fieldFill by animateColorAsState(
+        targetValue = if (focused) C.SurfaceAlt else C.Surface,
+        animationSpec = lgTween(LgMotion.FEEDBACK), label = "searchFill"
+    )
+
+    Column(Modifier.fillMaxSize().background(C.Ground).padding(horizontal = Spacing.Screen)) {
+        KTopBar("Search", onBack)
+        Spacer(Modifier.height(Spacing.S))
+
+        // 56dp tall, a real 44pt target, with focus state and a keyboard "Search" action.
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = Spacing.MinTarget)
+                .background(fieldFill, RoundedCornerShape(Spacing.Radius))
+                .border(BorderStroke(Spacing.Border, borderColor), RoundedCornerShape(Spacing.Radius))
+                .padding(horizontal = Spacing.S),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val C = LocalPalette.current
+            Icon(TablerIcons.SearchGlyph, contentDescription = null,
+                tint = if (focused) C.Accent else C.Muted,
+                modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(Spacing.S))
+            Box(Modifier.weight(1f)) {
                 androidx.compose.foundation.text.BasicTextField(
-                    value = query, onValueChange = { query = it; vm.search(it) }, singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(
-                        fontFamily = KraftFonts.Mono, fontSize = 16.sp, color = LangColors.Ink),
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search phrases" },
+                    value = query,
+                    onValueChange = { query = it; vm.search(it) },
+                    singleLine = true,
+                    textStyle = LgBody.copy(color = C.Ink),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    modifier = Modifier.fillMaxWidth()
+                        .focusRequester(focusRequester)
+                        .onFocusChanged { focused = it.isFocused }
+                        .semantics { contentDescription = "Search phrases" },
                     decorationBox = { inner ->
-                        if (query.isEmpty()) Text("English, romanization, or you say", color = LangColors.Muted,
-                            fontFamily = KraftFonts.Mono, fontSize = 16.sp)
+                        if (query.isEmpty()) Text("English, romanization, or you say",
+                            style = LgBody, color = C.Muted, maxLines = 1)
                         inner()
                     })
             }
-            Spacer(Modifier.height(Spacing.S))
+            if (query.isNotEmpty()) {
+                Box(Modifier.size(Spacing.MinTap).kraftClick({
+                    query = ""
+                    vm.clear()
+                    focusRequester.requestFocus()
+                }), Alignment.Center) {
+                    Icon(TablerIcons.CloseIcon, contentDescription = "Clear search",
+                        tint = C.Muted, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(Spacing.M))
+
+        // One results region — every state fills the same area, so loading centres correctly.
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             when (val s = state) {
-                SearchUiState.Idle -> Text("Search across 19 languages.", color = LangColors.Muted)
-                SearchUiState.Loading -> KLabel("SEARCHING…")
-                is SearchUiState.Failed -> Text("Search unavailable — local data could not be read.", color = LangColors.Muted)
+                SearchUiState.Idle -> Text("Search across 19 languages.",
+                    style = LgBody, color = C.Muted)
+                SearchUiState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+                    CircularProgressIndicator(color = C.Accent)
+                }
+                is SearchUiState.Failed -> Text("Search unavailable — local data could not be read.",
+                    style = LgBody, color = C.Muted)
                 is SearchUiState.Ready -> {
-                    if (s.results.isEmpty()) Text("No matches.", color = LangColors.Muted)
-                    else LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                    if (s.results.isEmpty()) {
+                        // NN/g: keep the query, explain clearly, offer a next step.
+                        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("No matches for “$query”.", style = LgTitle3, color = C.Ink,
+                                textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(Spacing.S))
+                            Text("Check the spelling, try fewer words, or browse by situation instead.",
+                                style = LgBody, color = C.Muted)
+                            Spacer(Modifier.height(Spacing.M))
+                            KSecondary("Clear search", { query = ""; vm.clear() })
+                        }
+                    }
+                    else LazyColumn(
+                        Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S)
+                    ) {
                         s.results.groupBy { it.lang }.forEach { (lang, list) ->
                             item(key = "h-$lang") {
-                                Spacer(Modifier.height(Spacing.S))
-                                Text("${lang.uppercase()}  ·  ${languageName(lang)}",
-                                    style = MonoLabelStyle.copy(color = LangColors.Accent))
-                                Spacer(Modifier.height(Spacing.S))
+                                Row(Modifier.fillMaxWidth().background(C.SurfaceAlt,
+                                    RoundedCornerShape(Spacing.Radius))
+                                    .padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(lang.uppercase(), style = LgFootnote, color = C.Accent)
+                                    Spacer(Modifier.width(Spacing.S))
+                                    Text(languageName(lang), style = LgCallout, color = C.Ink)
+                                }
                             }
                             itemsIndexed(list, key = { _, p -> p.id }) { index, p ->
-                                ResultRow(p, index + 1) { onOpenPhrase(lang, p.theme, p.id) }
+                                ResultRow(p, index + 1, p.id in s.starred,
+                                    { onOpenPhrase(lang, p.theme, p.id) },
+                                    { vm.toggleStar(lang, p.id) })
                             }
                         }
-                        if (s.truncated) item { Spacer(Modifier.height(Spacing.S)); KLabel("SHOWING FIRST 60 — NARROW YOUR SEARCH") }
+                        item {
+                            Spacer(Modifier.height(Spacing.S))
+                            Text("${s.results.size} results", style = LgFootnote, color = C.Muted)
+                        }
+                        if (s.truncated) item {
+                            Spacer(Modifier.height(Spacing.Xs))
+                            Text("Showing first 60 results — narrow your search.",
+                                style = LgFootnote, color = C.Muted)
+                        }
                     }
                 }
             }
@@ -68,23 +172,20 @@ fun SearchScreen(onOpenPhrase: (String, Int, String) -> Unit, onBack: (() -> Uni
 }
 
 @Composable
-private fun ResultRow(p: Phrase, position: Int, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().kraftPanel().kraftClick(onClick).padding(Spacing.M)) {
-        KLabel("%02d".format(position), color = LangColors.Accent)
-        Spacer(Modifier.height(Spacing.Xs))
-        Text(p.english, style = LangTypography.bodyMedium, color = LangColors.Ink)
-        Spacer(Modifier.height(Spacing.Xs))
-        Text(p.romanization, style = LangTypography.titleMedium, color = LangColors.Ink)
-        Spacer(Modifier.height(Spacing.Xs))
-        Text(p.youSay.replace("-", "-\u200B"), style = YouSayStyle, fontSize = 18.sp, color = LangColors.Accent)
+private fun ResultRow(
+    p: Phrase, position: Int, starred: Boolean,
+    onClick: () -> Unit, onStar: () -> Unit
+) {
+    val C = LocalPalette.current
+    Row(Modifier.fillMaxWidth()) {
+        Column(Modifier.weight(1f).kraftPanel().kraftClick(onClick).padding(Spacing.S)) {
+            Text("%02d".format(position), style = LgFootnote, color = C.Accent)
+            Spacer(Modifier.height(Spacing.Xs))
+            Text(p.english, style = LgCallout, color = C.Ink)
+            Spacer(Modifier.height(Spacing.Xs))
+            Text(p.romanization, style = LgTitle3, color = C.Ink)
+            Text(p.youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
+        }
+        StarToggle(isStarred = starred, onClick = onStar)
     }
-    Spacer(Modifier.height(Spacing.S))
-}
-
-private fun languageName(code: String): String = when (code) {
-    "spa" -> "Spanish"; "ind" -> "Indonesian"; "por" -> "Portuguese"; "hin" -> "Hindi"
-    "fra" -> "French"; "ara" -> "Arabic (Egyptian)"; "cmn" -> "Mandarin"; "swh" -> "Swahili"
-    "rus" -> "Russian"; "vie" -> "Vietnamese"; "tha" -> "Thai"; "tur" -> "Turkish"
-    "jpn" -> "Japanese"; "kor" -> "Korean"; "deu" -> "German"; "ita" -> "Italian"
-    "fas" -> "Farsi"; "srp" -> "Serbian"; "tam" -> "Tamil"; else -> code.uppercase()
 }

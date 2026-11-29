@@ -21,11 +21,7 @@ sealed interface HomeUiState {
     data object Loading : HomeUiState
     data class Ready(
         val languages: List<LanguageInfo>,
-        val progress: Map<String, Pair<Int, Int>> = emptyMap(),
-        val phraseCounts: Map<String, Int> = emptyMap(),
-        val lessonCounts: Map<String, Int> = emptyMap(),
-        val continue_: Pair<String, String>? = null,
-        val starredCount: Int = 0
+        val phraseCounts: Map<String, Int> = emptyMap()
     ) : HomeUiState
     data class Failed(val reason: ErrorReason) : HomeUiState
 }
@@ -38,46 +34,36 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     init { load() }
 
+    /** Resume hook: skip if the snapshot was just loaded by init; refresh on a real return. */
+    private var loadJob: kotlinx.coroutines.Job? = null
+    fun refresh() = load()
+
     fun load() {
-        viewModelScope.launch {
-            _state.value = HomeUiState.Loading
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            // A resume refresh must not blank the screen: if we already have data, keep it
+            // on screen while the new snapshot is computed, then swap atomically.
+            if (_state.value !is HomeUiState.Ready) _state.value = HomeUiState.Loading
             val langs = when (val r = store.catalog()) {
                 is DomainResult.Success -> r.data
                 is DomainResult.Error -> { _state.value = HomeUiState.Failed(r.reason); return@launch }
             }
-            val last = repo.lastLang().first()
-            val codes = langs.map { it.code }
-            val starred = repo.starredMap(codes).first()
-            val starredCount = starred.values.sumOf { it.size }
-            val progress = mutableMapOf<String, Pair<Int, Int>>()
-            val phraseCounts = mutableMapOf<String, Int>()
-            val lessonCounts = mutableMapOf<String, Int>()
-            for (info in langs) {
-                val phrases = (store.phrases(info.code) as? DomainResult.Success)?.data ?: emptyList()
-                val visited = repo.visited(info.code).first()
-                val lessons = phrases.map { it.theme }.distinct().size.coerceAtLeast(1)
-                phraseCounts[info.code] = phrases.size
-                lessonCounts[info.code] = lessons
-                // Progress is lessons opened out of lessons available — not phrase positions.
-                progress[info.code] = visited.size.coerceAtMost(lessons) to lessons
-            }
-            val continueInfo = last?.let { code ->
-                val name = langs.find { it.code == code }?.name ?: code.uppercase()
-                code to name
-            }
-            _state.value = HomeUiState.Ready(langs, progress, phraseCounts, lessonCounts, continueInfo, starredCount)
+            // Only the verified catalogue count is needed on Home; reading all 19 JSONLs
+            // just for counts cost ~1.5s on cold start, so content is parsed on demand.
+            val phraseCounts = langs.associate { it.code to it.kitTotal }
+            _state.value = HomeUiState.Ready(langs, phraseCounts)
         }
     }
 }
 
 sealed interface HardUiState {
     data object Loading : HardUiState
-    data class Ready(val phrases: List<HardEntry>) : HardUiState
+    data class Ready(val phrases: List<HardEntry>, val reviewQueue: List<String> = emptyList()) : HardUiState
     data class Failed(val reason: ErrorReason) : HardUiState
 }
 
 /** A hard phrase plus where it lives, so a tap can open the exact lesson. */
-data class HardEntry(val phrase: Phrase, val lang: String)
+data class HardEntry(val phrase: Phrase, val lang: String, val langName: String = lang.uppercase())
 
 class HardViewModel(app: Application) : AndroidViewModel(app) {
     private val store: ContentRepository = (app as com.kedharsairam.langkraft.LangKraftApp).content
@@ -86,35 +72,79 @@ class HardViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<HardUiState> = _state.asStateFlow()
 
     init { load() }
+
+    private var loadJob: kotlinx.coroutines.Job? = null
+    fun refresh() = load()
+
     fun load() {
-        viewModelScope.launch {
-            val catalog = (store.catalog() as? DomainResult.Success)?.data ?: emptyList()
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            val catalog = when (val r = store.catalog()) {
+                is DomainResult.Success -> r.data
+                is DomainResult.Error -> { _state.value = HardUiState.Failed(r.reason); return@launch }
+            }
             val starred = repo.starredMap(catalog.map { it.code }).first()
+            val names = catalog.associate { it.code to it.name }
             val all = mutableListOf<HardEntry>()
             for ((code, ids) in starred) {
                 if (ids.isEmpty()) continue
-                val phrases = (store.phrases(code) as? DomainResult.Success)?.data ?: emptyList()
-                all += phrases.filter { it.id in ids }.map { HardEntry(it, code) }
+                val phrases = when (val r = store.phrases(code)) {
+                    is DomainResult.Success -> r.data
+                    is DomainResult.Error -> { _state.value = HardUiState.Failed(r.reason); return@launch }
+                }
+                all += phrases.filter { it.id in ids }.map { HardEntry(it, code, names[code] ?: code.uppercase()) }
             }
-            _state.value = HardUiState.Ready(all)
+            val ordered = reviewOrder(all).map { "${it.lang}|${it.phrase.id}" }
+            _state.value = HardUiState.Ready(all, ordered)
         }
+    }
+
+    /** Unstar one phrase, removing it from the pile. */
+    fun remove(lang: String, phraseId: String) {
+        viewModelScope.launch {
+            repo.toggleStar(lang, phraseId)   // it is currently starred, so this unstars it
+            load()
+        }
+    }
+
+    /** Remove every starred phrase across all languages, then reload the pile. */
+    fun clearAll() {
+        viewModelScope.launch {
+            val catalog = (store.catalog() as? DomainResult.Success)?.data ?: emptyList()
+            for (info in catalog) repo.clearStarred(info.code)
+            load()
+        }
+    }
+
+    /** Order the pile so phrases tagged "again" come first, then steady, then easy. */
+    suspend fun reviewOrder(entries: List<HardEntry>): List<HardEntry> {
+        val rank = mapOf("again" to 0, "steady" to 1, "easy" to 2)
+        val levels = entries.associate { it to repo.confidence(it.lang, it.phrase.id).first() }
+        return entries.sortedWith(compareBy<HardEntry> { rank[levels[it]] ?: 1 }.thenBy { it.phrase.id })
+    }
+
+    fun tagConfidence(lang: String, phraseId: String, level: String) {
+        viewModelScope.launch { repo.setConfidence(lang, phraseId, level) }
     }
 }
 
 sealed interface SearchUiState {
     data object Idle : SearchUiState
     data object Loading : SearchUiState
-    data class Ready(val results: List<Phrase>, val truncated: Boolean = false) : SearchUiState
+    data class Ready(val results: List<Phrase>, val truncated: Boolean = false, val starred: Set<String> = emptySet()) : SearchUiState
     data class Failed(val reason: String) : SearchUiState
 }
 
 class SearchViewModel(app: Application) : AndroidViewModel(app) {
+    private var _query: String = ""
     private val store: ContentRepository = (app as com.kedharsairam.langkraft.LangKraftApp).content
+    private val userRepo = UserStateRepository(app)
     private val _state = MutableStateFlow<SearchUiState>(SearchUiState.Idle)
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
     private var searchJob: kotlinx.coroutines.Job? = null
 
     fun search(q: String) {
+        _query = q
         searchJob?.cancel()                       // newest query wins
         searchJob = viewModelScope.launch {
             if (q.isBlank()) { _state.value = SearchUiState.Idle; return@launch }
@@ -138,8 +168,24 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }
-            _state.value = SearchUiState.Ready(hits, more)
+            val starredMap = userRepo.starredMap(catalog.map { it.code }).first()
+            val starred = starredMap.values.flatten().toSet()
+            _state.value = SearchUiState.Ready(hits, more, starred)
         }
     }
+
+    fun toggleStar(lang: String, phraseId: String) {
+        // Capture the query identity up front; if a newer search completed while the
+        // DataStore write was in flight, do not apply the star set to the newer results.
+        val queryAtTap = _query
+        viewModelScope.launch {
+            userRepo.toggleStar(lang, phraseId)
+            val s = _state.value as? SearchUiState.Ready ?: return@launch
+            if (queryAtTap != _query) return@launch
+            val starred = if (phraseId in s.starred) s.starred - phraseId else s.starred + phraseId
+            _state.value = s.copy(starred = starred)
+        }
+    }
+
     fun clear() { searchJob?.cancel(); _state.value = SearchUiState.Idle }
 }

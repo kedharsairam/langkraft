@@ -26,9 +26,12 @@ class ContentRepository(private val context: Context) {
     private var catalogCache: DomainResult<List<LanguageInfo>>? = null
 
     suspend fun catalog(): DomainResult<List<LanguageInfo>> = withContext(Dispatchers.IO) {
-        catalogCache ?: readAsset("langkraft/catalog.json") { text ->
-            json.decodeFromString<List<LanguageInfo>>(text)
-        }.also { catalogCache = it }
+        // Same mutex as other assets: concurrent first callers must not parse twice.
+        mutex.withLock {
+            catalogCache ?: readAsset("langkraft/catalog.json") { text ->
+                json.decodeFromString<List<LanguageInfo>>(text)
+            }.also { catalogCache = it }
+        }
     }
 
     suspend fun phrases(lang: String): DomainResult<List<Phrase>> = withContext(Dispatchers.IO) {

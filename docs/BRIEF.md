@@ -1,3 +1,9 @@
+> **SUPERSEDED IN PRACTICE (2026-11-28).** The locked brief is preserved as history.
+> Kedhar subsequently approved: one-phrase lessons with a stepper, Options/Guide/Credits/
+> NumbersPicker screens, Inter-only UI type, and a confidence-tagged Hard review mode.
+> Where this brief and the current app disagree, the current app reflects the newer decisions.
+> See docs/APPLE-REDESIGN-PROPOSAL.md and data/shared-kb/decisions.md.
+
 # LangKraft — the locked brief, in one page
 
 Goal: one offline app for **very basic spoken travel conversation**. Not a whole language, no
