@@ -19,7 +19,8 @@ class SmokeTest {
 
     @Test fun home_showsLanguageList() {
         rule.onAllNodesWithText("Languages").assertCountEquals(2)
-        rule.onNodeWithText("Ready").assertIsDisplayed()
+        // Pinned under the title; the section headers can move when the Continue row appears.
+        rule.onNodeWithText("Works offline · No tracking").assertIsDisplayed()
     }
 
     @Test fun tabs_navigateToTheirSections() {
