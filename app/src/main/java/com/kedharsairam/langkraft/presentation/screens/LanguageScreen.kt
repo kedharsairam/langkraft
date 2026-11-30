@@ -9,14 +9,10 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,10 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,8 +37,6 @@ import com.kedharsairam.langkraft.domain.SoundCheck
 import com.kedharsairam.langkraft.presentation.components.*
 import com.kedharsairam.langkraft.presentation.theme.*
 import com.kedharsairam.langkraft.presentation.theme.LocalPalette
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import com.kedharsairam.langkraft.presentation.viewmodels.LanguageUiState
 import com.kedharsairam.langkraft.presentation.viewmodels.LanguageViewModel
 import compose.icons.TablerIcons
@@ -100,15 +92,21 @@ fun LanguageScreen(
                 Text("Loading language", style = LgBody, color = C.Muted)
             }
         }
-        is LanguageUiState.Empty, is LanguageUiState.Failed ->
-            Box(Modifier.fillMaxSize().background(C.Ground), Alignment.Center) {
-                Text("No phrases yet for this language.", style = LgBody, color = C.Ink)
-            }
+        is LanguageUiState.Empty -> Box(Modifier.fillMaxSize().background(C.Ground), Alignment.Center) {
+            Text("No phrases yet for this language.", style = LgBody, color = C.Ink)
+        }
+        is LanguageUiState.Failed -> Column(Modifier.fillMaxSize().background(C.Ground),
+            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Could not load this language.", style = LgBody, color = C.Ink)
+            Spacer(Modifier.height(Spacing.S))
+            KSecondary("Retry", { vm.load(code, 1) })
+        }
         is LanguageUiState.Ready -> {
-            val reduceMotion = rememberReduceMotion()
+            val reduceMotion = rememberReduceMotionAsState()
             var replay by rememberSaveable(code) { mutableStateOf(false) }
             // An explicit replay (sound-check icon) always wins over a prior dismissal.
-            val briefing = s.sound != null && (replay || (!briefingDismissed && !s.soundAcked))
+            val briefingSound = s.sound?.takeIf { replay || (!briefingDismissed && !s.soundAcked) }
+            val briefing = briefingSound != null
             val openLesson = initialLesson
             var expandedSection by rememberSaveable(code) { mutableStateOf<String?>(null) }
             var jumped by rememberSaveable(code) { mutableStateOf(false) }
@@ -126,19 +124,23 @@ fun LanguageScreen(
             }
 
             Box(Modifier.fillMaxSize().background(C.Ground)) {
+                s.notice?.let { note ->
+                    Text(note, style = LgFootnote, color = C.Destructive,
+                        modifier = Modifier.padding(horizontal = Spacing.Screen, vertical = Spacing.Xs))
+                }
                 Crossfade(targetState = briefing,
                     animationSpec = if (reduceMotion) snap() else tween(LgMotion.CONTENT),
                     label = "briefing") { showingBriefing ->
-                if (showingBriefing) {
+                if (showingBriefing && briefingSound != null) {
                     BriefingScreen(
-                        sound = s.sound!!,
+                        sound = briefingSound,
                         languageName = s.name.ifBlank { code.uppercase() },
                         onDismiss = { dismissBriefing() },
                         onAck = { vm.acknowledgeSound(); dismissBriefing() }
                     )
                 } else Column(Modifier.padding(horizontal = Spacing.Screen).fillMaxSize()) {
                     KTopBar(
-                        if (openLesson == null) s.name.ifBlank { code.uppercase() } else title(s.phrases, openLesson!!),
+                        if (openLesson == null) s.name.ifBlank { code.uppercase() } else title(s.phrases, openLesson ?: 1),
                         onBack = onBack,
                         actions = if (openLesson == null) {
                             {
@@ -338,7 +340,7 @@ private fun SectionCard(name: String, subtitle: String, icon: ImageVector,
                 Text(name.replaceFirstChar { it.uppercase() },
                 style = LgCallout.copy(fontWeight = FontWeight.SemiBold),
                 color = C.Ink, maxLines = 1)
-            Text(subtitle, style = LgFootnote, color = C.Muted, maxLines = 1)
+            Text(subtitle, style = LgFootnote, color = C.Muted, maxLines = 2)
         }
         Text("$count", style = LgFootnote, color = C.Accent)
         Spacer(Modifier.width(Spacing.S))

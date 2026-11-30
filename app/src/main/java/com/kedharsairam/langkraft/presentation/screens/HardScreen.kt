@@ -40,7 +40,7 @@ import com.kedharsairam.langkraft.presentation.viewmodels.HardViewModel
 fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
     val C = LocalPalette.current
     val state by vm.state.collectAsStateWithLifecycle()
-    val hardReduceMotion = rememberReduceMotion()
+    val hardReduceMotion = rememberReduceMotionAsState()
     val hardHaptics = rememberKraftHaptics()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -84,7 +84,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                         Spacer(Modifier.height(Spacing.S))
                         AnimatedContent(
-                            targetState = pos!!,
+                            targetState = (pos ?: 0),
                             transitionSpec = {
                                 val forward = targetState >= initialState
                                 enterStep(hardReduceMotion, forward) togetherWith exitStep(hardReduceMotion, forward)
@@ -104,10 +104,10 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
                         }
                     }
                     KStepper(
-                        position = pos!! + 1,
+                        position = (pos ?: 0) + 1,
                         total = s.phrases.size,
-                        onPrev = { selected = com.kedharsairam.langkraft.domain.prevIndex(pos!!, s.phrases.size) },
-                        onNext = { selected = com.kedharsairam.langkraft.domain.nextIndex(pos!!, s.phrases.size) }
+                        onPrev = { selected = com.kedharsairam.langkraft.domain.prevIndex((pos ?: 0), s.phrases.size) },
+                        onNext = { selected = com.kedharsairam.langkraft.domain.nextIndex((pos ?: 0), s.phrases.size) }
                     )
                     Spacer(Modifier.height(Spacing.S))
                 } else if (s.phrases.isEmpty()) {

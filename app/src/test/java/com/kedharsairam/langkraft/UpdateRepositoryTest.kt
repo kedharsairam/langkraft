@@ -1,6 +1,7 @@
 package com.kedharsairam.langkraft
 
 import com.kedharsairam.langkraft.data.compareVersions
+import com.kedharsairam.langkraft.data.parseChecksum
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,4 +46,11 @@ class UpdateRepositoryTest {
             }
         }
     }
+    @Test fun checksumParsingReadsTheRightAsset() {
+        val sums = "abc123  app-release.apk\ndef456  RELEASE-VERIFY.txt\n"
+        assertEquals("abc123", parseChecksum(sums, "app-release.apk"))
+        assertEquals("def456", parseChecksum(sums, "RELEASE-VERIFY.txt"))
+        assertEquals("", parseChecksum(sums, "missing.apk"))
+    }
+
 }

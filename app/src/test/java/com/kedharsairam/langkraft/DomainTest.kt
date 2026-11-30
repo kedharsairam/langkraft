@@ -8,9 +8,7 @@ import com.kedharsairam.langkraft.domain.nextIndex
 import com.kedharsairam.langkraft.domain.prevIndex
 import com.kedharsairam.langkraft.domain.progressLabel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Number grouping used by NumbersScreen — must handle every catalogue value, incl. 1000000. */

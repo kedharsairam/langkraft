@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -25,7 +24,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -98,6 +96,8 @@ fun OptionsScreen(
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     var pendingImport by rememberSaveable { mutableStateOf<String?>(null) }
     var importMessage by rememberSaveable { mutableStateOf("") }
+    var expectedChecksum by rememberSaveable { mutableStateOf("") }
+    var verifyMessage by rememberSaveable { mutableStateOf("") }
     val optionsHaptics = rememberKraftHaptics()
     val optionsContext = LocalContext.current
     val optionsScope = rememberCoroutineScope()
@@ -111,6 +111,17 @@ fun OptionsScreen(
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) optionsScope.launch {
             pendingImport = optionsContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        }
+    }
+    val verifyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) optionsScope.launch {
+            val actual = sha256Of(optionsContext, uri)
+            verifyMessage = when {
+                expectedChecksum.isBlank() -> "No checksum published for this release"
+                actual == null -> "Could not read the selected file"
+                actual.equals(expectedChecksum, true) -> "Checksum matches"
+                else -> "Checksum does not match"
+            }
         }
     }
     ReloadOnResume { vm.refresh() }
@@ -264,20 +275,38 @@ fun OptionsScreen(
         }
     }
 
-    if (state.update != null) {
-        val u = state.update!!
+    val currentUpdate = state.update
+    if (currentUpdate != null) {
+        val u = currentUpdate
         AlertDialog(
             onDismissRequest = { /* keep state; user can reopen */ },
             title = { Text("Update available", style = LgTitle2, color = C.Ink) },
-            text = { Text("Version ${u.version} is available.${if (u.notes.isNotBlank()) "\n\n" + u.notes.take(400) else ""}",
-                style = LgBody, color = C.Muted) },
+            text = {
+                Column {
+                    Text("Version ${u.version} is available.${if (u.notes.isNotBlank()) "\n\n" + u.notes.take(400) else ""}",
+                        style = LgBody, color = C.Muted)
+                    if (verifyMessage.isNotBlank()) {
+                        Spacer(Modifier.height(Spacing.S))
+                        Text(verifyMessage, style = LgFootnote, color = C.Accent)
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     onOpenUrl(u.apkUrl)
                     vm.dismissUpdate()
                 }) { Text("Download") }
             },
-            dismissButton = { TextButton(onClick = { vm.dismissUpdate() }) { Text("Later") } }
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        expectedChecksum = u.checksum
+                        verifyMessage = ""
+                        verifyLauncher.launch(arrayOf("*/*"))
+                    }) { Text("Verify file") }
+                    TextButton(onClick = { vm.dismissUpdate() }) { Text("Later") }
+                }
+            }
         )
     }
 
@@ -291,7 +320,8 @@ fun OptionsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     optionsScope.launch {
-                        val result = vm.importJson(pendingImport!!, true)
+                        val payload = pendingImport ?: return@launch
+                        val result = vm.importJson(payload, true)
                         importMessage = when (result) {
                             is com.kedharsairam.langkraft.data.ImportResult.Ok -> "Restored ${result.entries} items"
                             com.kedharsairam.langkraft.data.ImportResult.BadFile -> "Not a LangKraft backup"
@@ -305,7 +335,8 @@ fun OptionsScreen(
                 Row {
                     TextButton(onClick = {
                         optionsScope.launch {
-                            val result = vm.importJson(pendingImport!!, false)
+                            val payload = pendingImport ?: return@launch
+                            val result = vm.importJson(payload, false)
                             importMessage = when (result) {
                                 is com.kedharsairam.langkraft.data.ImportResult.Ok -> "Restored ${result.entries} items"
                                 com.kedharsairam.langkraft.data.ImportResult.BadFile -> "Not a LangKraft backup"
@@ -349,8 +380,8 @@ private fun ToggleRow(title: String, subtitle: String? = null, checked: Boolean,
         .semantics { stateDescription = if (checked) "On" else "Off" }
         .padding(vertical = Spacing.Xs), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = LgBody, color = C.Ink, maxLines = 1)
-            if (subtitle != null) Text(subtitle, style = LgFootnote, color = C.Muted, maxLines = 1)
+            Text(title, style = LgBody, color = C.Ink, maxLines = 2)
+            if (subtitle != null) Text(subtitle, style = LgFootnote, color = C.Muted, maxLines = 2)
         }
         Box(Modifier.size(48.dp, 28.dp).background(
             if (checked) C.Accent else C.Border, RoundedCornerShape(14.dp)),
@@ -368,3 +399,17 @@ private fun CycleRow(title: String, subtitle: String, value: String, onClick: ()
         trailing = { Text(value, style = LgFootnote, color = C.Accent) },
         onClick = onClick)
 }
+
+private fun sha256Of(context: android.content.Context, uri: android.net.Uri): String? = try {
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+    val stream = context.contentResolver.openInputStream(uri) ?: return null
+    stream.use { input ->
+        val buffer = ByteArray(8192)
+        var read = input.read(buffer)
+        while (read > 0) {
+            digest.update(buffer, 0, read)
+            read = input.read(buffer)
+        }
+    }
+    digest.digest().joinToString("") { "%02x".format(it) }
+} catch (e: Exception) { null }

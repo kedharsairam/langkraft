@@ -101,8 +101,7 @@ fun HomeScreen(
                         }
                         Spacer(Modifier.height(Spacing.M))
                     }
-                    if (s.lastLang != null) {
-                        val last = s.lastLang!!
+                    s.lastLang?.let { last ->
                         item(key = "continue") {
                             Text("Continue where you left off", style = LgFootnote,
                                 color = C.Accent, modifier = Modifier.padding(horizontal = Spacing.Screen))
@@ -186,6 +185,6 @@ private fun LanguageTile(name: String, code: String, onClick: () -> Unit) {
         Text(name, style = LgCallout, color = Color.White,
             modifier = Modifier.align(Alignment.BottomCenter)
                 .padding(horizontal = Spacing.Xs, vertical = Spacing.S),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
     }
 }

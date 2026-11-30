@@ -7,9 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.platform.LocalContext
-import android.content.res.Configuration
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 
 /** Overrides the palette with higher-contrast variants when the system asks for it. */
 val LocalHighContrast = compositionLocalOf { false }

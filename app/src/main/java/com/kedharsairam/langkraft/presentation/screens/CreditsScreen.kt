@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.kedharsairam.langkraft.presentation.components.KTopBar
-import com.kedharsairam.langkraft.presentation.theme.LangColors
 import com.kedharsairam.langkraft.presentation.theme.LocalPalette
 import com.kedharsairam.langkraft.presentation.theme.LgBody
 import com.kedharsairam.langkraft.presentation.theme.Spacing

@@ -24,7 +24,8 @@ sealed interface LanguageUiState {
         val index: Int = 0,
         val starred: Set<String> = emptySet(),
         val sound: SoundCheck? = null,
-        val soundAcked: Boolean = false
+        val soundAcked: Boolean = false,
+        val notice: String? = null
     ) : LanguageUiState
     data class Empty(val reason: ErrorReason) : LanguageUiState
     data class Failed(val reason: ErrorReason) : LanguageUiState
@@ -71,7 +72,7 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setTheme(t: Int) {
         val s = _state.value as? LanguageUiState.Ready ?: return
-        _state.value = s.copy(theme = t, index = 0)
+        _state.value = s.copy(theme = t, index = 0, notice = null)
         viewModelScope.launch { repo.markVisited(lang, t) }
     }
 
@@ -85,7 +86,7 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
         if (count == 0) return
         val n = (s.index + 1).coerceIn(0, count - 1)
         if (n == s.index) return
-        _state.value = s.copy(index = n)
+        _state.value = s.copy(index = n, notice = null)
         viewModelScope.launch { repo.savePosition(lang, s.theme, n) }
     }
 
@@ -95,7 +96,7 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
         if (count == 0) return
         val n = (s.index - 1).coerceIn(0, count - 1)
         if (n == s.index) return
-        _state.value = s.copy(index = n)
+        _state.value = s.copy(index = n, notice = null)
         viewModelScope.launch { repo.savePosition(lang, s.theme, n) }
     }
 
@@ -103,11 +104,17 @@ class LanguageViewModel(app: Application) : AndroidViewModel(app) {
     fun jumpTo(theme: Int, phraseId: String?) {
         val s = _state.value as? LanguageUiState.Ready ?: return
         val list = s.phrases.filter { it.theme == theme }
-        if (list.isEmpty()) return
-        val n = if (phraseId != null) {
-            list.indexOfFirst { it.id == phraseId }.coerceAtLeast(0).coerceIn(0, list.size - 1)
-        } else s.index.coerceIn(0, list.size - 1)
-        _state.value = s.copy(theme = theme, index = n)
+        if (list.isEmpty()) {
+            _state.value = s.copy(notice = "That lesson is not in this language.")
+            return
+        }
+        val found = phraseId?.let { list.indexOfFirst { p -> p.id == it } }
+        if (phraseId != null && (found == null || found < 0)) {
+            _state.value = s.copy(notice = "That phrase is not in this version.")
+            return
+        }
+        val n = found?.coerceIn(0, list.size - 1) ?: s.index.coerceIn(0, list.size - 1)
+        _state.value = s.copy(theme = theme, index = n, notice = null)
         viewModelScope.launch {
             repo.markVisited(lang, theme)
             repo.savePosition(lang, theme, n)

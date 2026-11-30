@@ -9,10 +9,6 @@ import compose.icons.tablericons.Settings
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import android.os.Bundle
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -64,7 +60,6 @@ import com.kedharsairam.langkraft.presentation.theme.exitHorizontal
 import com.kedharsairam.langkraft.presentation.theme.rememberReduceMotion
 import com.kedharsairam.langkraft.presentation.theme.rememberReduceMotionAsState
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -65,6 +65,7 @@ CORRECTED_2026_11_29 = {
     "swh-110": ("romanization", "Naweza kujaribu?"),
     "swh-111": ("romanization", "Wapi chumba cha kubadilisha nguo?"),
     "swh-349": ("romanization", "Sanduku"),
+    "vie-448": ("youSay", "toy-kohng-MOOEN-choe-tro-choe-trehn-VI-dee-oh"),
 }
 
 
@@ -140,6 +141,8 @@ def validate(code):
             errors.append(f"row {i}: youSay has no CAPS stress")
         if not re.fullmatch(r"[A-Za-zÀ-ɏ'’.\- ]+", ys):
             errors.append(f"row {i}: youSay has unexpected characters")
+        if ys.strip().endswith("-"):
+            errors.append(f"row {i}: youSay ends with a hyphen (truncated)")
         # Cross-field consistency: catch a field pasted from a different row.
         chunks = [c for c in re.split(r"[- ]+", ys) if c]
         roman_words = str(r.get("romanization", "")).split()

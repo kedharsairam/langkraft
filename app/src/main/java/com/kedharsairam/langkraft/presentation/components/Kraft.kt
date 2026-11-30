@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -52,8 +51,6 @@ import compose.icons.tablericons.Star as TablerStarIcon
 import compose.icons.tablericons.Bulb
 import compose.icons.tablericons.InfoCircle
 import compose.icons.tablericons.Settings
-import compose.icons.tablericons.Logout
-import compose.icons.tablericons.Calculator
 import compose.icons.tablericons.World as TablerWorld
 import compose.icons.tablericons.Search as TablerSearch
 
@@ -446,7 +443,7 @@ fun LangBottomBar(
     // Outer column already applies systemBars inset — do not apply navigationBars again.
     Column(modifier.fillMaxWidth().background(C.Surface)) {
         Box(Modifier.fillMaxWidth().height(Spacing.Border).background(C.Border))
-        BoxWithConstraints(Modifier.fillMaxWidth().height(82.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(96.dp)) {
             val haptics = rememberKraftHaptics()
             // One rule slides between fixed quarter-slots with a spring — no pop, no layout shift.
             val density = LocalDensity.current
@@ -461,7 +458,7 @@ fun LangBottomBar(
             Box(Modifier.offset(y = 3.dp)
                 .graphicsLayer { translationX = progress * slotPx + indentPx }
                 .size(36.dp, 2.dp).background(C.Accent))
-            Row(Modifier.fillMaxWidth().height(82.dp).padding(bottom = 18.dp)) {
+            Row(Modifier.fillMaxWidth().height(96.dp).padding(bottom = 18.dp)) {
                 tabs.forEach { (tab, label) ->
                     val active = tab == current
                     val interaction = remember { MutableInteractionSource() }
@@ -500,8 +497,10 @@ fun LangBottomBar(
                             }
                             // One accessible name per tab — no duplicate icon + label announcement.
                             Text(label,
-                                style = LgCaption,
-                                color = fg, maxLines = 1)
+                                style = if (LocalDensity.current.fontScale >= 1.5f)
+                                    LgCaption.copy(fontSize = 10.sp) else LgCaption,
+                                color = fg, maxLines = 1,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                     }
                 }

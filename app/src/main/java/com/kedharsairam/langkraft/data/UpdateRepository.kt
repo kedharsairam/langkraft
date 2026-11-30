@@ -18,6 +18,7 @@ data class AppUpdateInfo(
     val version: String,
     val apkUrl: String,
     val notes: String,
+    val checksum: String = "",
 )
 
 /**
@@ -47,6 +48,13 @@ fun compareVersions(a: String, b: String): Int {
     }
 }
 
+/** Read the hash for [apkName] from a SHA256SUMS.txt file. */
+fun parseChecksum(sums: String, apkName: String): String = sums.lineSequence()
+    .firstOrNull { it.contains(apkName, ignoreCase = true) }
+    ?.substringBefore(" ")
+    ?.trim()
+    .orEmpty()
+
 /** Distinct outcomes so the UI never calls "no newer release" and "broken release" the same thing. */
 sealed interface UpdateCheckResult {
     data object NoUpdate : UpdateCheckResult
@@ -65,6 +73,7 @@ data class UpdateCache(
     val notes: String = "",
     val etag: String = "",
     val checkedAt: String = "",
+    val checksum: String = "",
 )
 
 interface UpdateCacheStore {
@@ -103,7 +112,7 @@ class UpdateRepository(private val cacheStore: UpdateCacheStore? = null) {
             val code = conn.responseCode
             if (code == 304 && cached != null) {
                 conn.disconnect()
-                return@withContext evaluate(cached.tag, cached.apkUrl, cached.notes)
+                return@withContext evaluate(cached.tag, cached.apkUrl, cached.notes, cached.checksum)
             }
             if (code == 403 || code == 429) {
                 conn.disconnect()
@@ -136,11 +145,20 @@ class UpdateRepository(private val cacheStore: UpdateCacheStore? = null) {
             val apk = candidates.firstOrNull { it.name.equals(expected, ignoreCase = true) }
                 ?: candidates.firstOrNull()
                 ?: return@withContext UpdateCheckResult.NoAsset
+            val checksum = release.assets.firstOrNull {
+                it.name.equals("SHA256SUMS.txt", ignoreCase = true)
+            }?.let { sums ->
+                runCatching {
+                    parseChecksum(
+                        URL(sums.browserDownloadUrl).openStream().bufferedReader().use { it.readText() },
+                        apk.name)
+                }.getOrDefault("")
+            }.orEmpty()
             val info = AppUpdateInfo(tag, tag.removePrefix("v").removePrefix("V"),
-                apk.browserDownloadUrl, release.body)
+                apk.browserDownloadUrl, release.body, checksum)
             cacheStore?.write(UpdateCache(tag, info.apkUrl, info.notes, etag,
-                java.time.LocalDate.now().toString()))
-            evaluate(tag, info.apkUrl, info.notes)
+                java.time.LocalDate.now().toString(), checksum))
+            evaluate(tag, info.apkUrl, info.notes, checksum)
         } catch (e: UnknownHostException) {
             UpdateCheckResult.Failure(UpdateCheckResult.Failure.Kind.OFFLINE)
         } catch (e: SocketTimeoutException) {
@@ -152,8 +170,10 @@ class UpdateRepository(private val cacheStore: UpdateCacheStore? = null) {
         }
     }
 
-    private fun evaluate(tag: String, apkUrl: String, notes: String): UpdateCheckResult =
+    private fun evaluate(tag: String, apkUrl: String, notes: String,
+                         checksum: String): UpdateCheckResult =
         if (compareVersions(tag, BuildConfig.VERSION_NAME) > 0) {
-            UpdateCheckResult.Available(AppUpdateInfo(tag, tag.removePrefix("v").removePrefix("V"), apkUrl, notes))
+            UpdateCheckResult.Available(AppUpdateInfo(tag, tag.removePrefix("v").removePrefix("V"),
+                apkUrl, notes, checksum))
         } else UpdateCheckResult.NoUpdate
 }
