@@ -6,7 +6,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -23,6 +26,13 @@ class SmokeTest {
             rule.onAllNodesWithText("Emergency phrases").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Emergency phrases").assertExists()
+        // On shorter screens the section header is below the fold; LazyColumn only composes
+        // visible items, so scroll until it exists before asserting.
+        repeat(8) {
+            if (rule.onAllNodesWithText("Languages").fetchSemanticsNodes().isNotEmpty()) return@repeat
+            rule.onRoot().performTouchInput { swipeUp() }
+            rule.waitForIdle()
+        }
         rule.onAllNodesWithText("Languages").assertCountEquals(1)
         rule.onNodeWithText("Home").assertExists()
     }
