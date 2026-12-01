@@ -129,7 +129,7 @@ fun OptionsScreen(
     Column(Modifier.fillMaxSize().background(C.Ground)) {
         KTopBar("Options")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.Screen)) {
+            .padding(horizontal = Spacing.Screen).padding(bottom = Spacing.BarReserve)) {
             Spacer(Modifier.height(Spacing.S))
 
             OptionCard("Reference", listOf(

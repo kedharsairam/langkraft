@@ -145,7 +145,8 @@ fun SearchScreen(
                     }
                     else LazyColumn(
                         Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.S)
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                        contentPadding = PaddingValues(bottom = Spacing.BarReserve)
                     ) {
                         s.results.groupBy { it.lang }.forEach { (lang, list) ->
                             item(key = "h-$lang") {
@@ -189,7 +190,7 @@ private fun ResultRow(
                 Text(p.english, style = LgCallout, color = C.Ink)
                 Spacer(Modifier.height(Spacing.Xs))
                 Text(p.romanization, style = LgTitle3, color = C.Ink)
-                Text(p.youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
+                Text(p.youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Ink)
             }
             Spacer(Modifier.width(Spacing.Xs))
             StarToggle(isStarred = starred, onClick = onStar)

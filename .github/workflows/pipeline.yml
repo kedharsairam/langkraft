@@ -39,6 +39,8 @@ jobs:
               if r.returncode: sys.exit(r.returncode)
           print(f"Validated {len(codes)} catalogued languages")
           PY
+      - name: Content gate self-test (negative cases)
+        run: python3 pipeline/gate_selftest.py
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
       - name: Instrumented smoke tests (API 35 emulator)

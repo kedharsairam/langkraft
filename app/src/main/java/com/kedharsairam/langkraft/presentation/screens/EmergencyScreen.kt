@@ -44,7 +44,8 @@ fun EmergencyScreen(
                     style = LgFootnote, color = C.Muted,
                     modifier = Modifier.padding(horizontal = Spacing.Screen, vertical = Spacing.S))
                 LazyColumn(Modifier.weight(1f).fillMaxWidth()
-                    .padding(horizontal = Spacing.Screen)) {
+                    .padding(horizontal = Spacing.Screen),
+                        contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
                     itemsIndexed(state.lines) { i, line ->
                         Box(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.S)) {
                             SignalRow(

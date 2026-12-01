@@ -4,7 +4,7 @@
 > Kedhar subsequently approved: one-phrase lessons with a stepper, Options/Guide/Credits/
 > NumbersPicker screens, Inter-only UI type, and a confidence-tagged Hard review mode.
 > Where this brief and the current app disagree, the current app reflects the newer decisions.
-> See docs/APPLE-REDESIGN-PROPOSAL.md and data/shared-kb/decisions.md.
+> See docs/archive/APPLE-REDESIGN-PROPOSAL.md and data/shared-kb/decisions.md.
 
 # LangKraft — the locked brief, in one page
 

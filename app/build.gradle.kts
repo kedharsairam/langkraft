@@ -27,8 +27,8 @@ android {
         applicationId = "com.kedharsairam.langkraft"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "2.8.0"
+        versionCode = 13
+        versionName = "2.9.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -80,8 +80,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons)
-    implementation(libs.tabler.icons)
+        implementation(libs.tabler.icons)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.navigation.compose)

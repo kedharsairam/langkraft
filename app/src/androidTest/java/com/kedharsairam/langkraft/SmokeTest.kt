@@ -23,7 +23,8 @@ class SmokeTest {
             rule.onAllNodesWithText("Emergency phrases").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Emergency phrases").assertExists()
-        rule.onAllNodesWithText("Languages").assertCountEquals(2)
+        rule.onAllNodesWithText("Languages").assertCountEquals(1)
+        rule.onNodeWithText("Home").assertExists()
     }
 
     @Test fun tabs_navigateToTheirSections() {

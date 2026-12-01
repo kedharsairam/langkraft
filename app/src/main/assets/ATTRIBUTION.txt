@@ -37,3 +37,8 @@ Tabler Icons — https://tabler.io/icons, MIT licence
 Compose artifact: https://github.com/devsrsouza/compose-icons
 
 Country flag images on the Home tiles: flagcdn.com (national flags, public domain).
+
+Liquid glass engine (`presentation/components/glass/LiquidGlass.kt` and
+`assets/shaders/glass_displacement.agsl`) adapted from Mortd3kay/liquid-glass-android
+(https://github.com/Mortd3kay/liquid-glass-android), Copyright 2024 MRTDK,
+Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0), via WallKraft.

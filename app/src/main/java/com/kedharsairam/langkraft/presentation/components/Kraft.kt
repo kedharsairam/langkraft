@@ -1,19 +1,15 @@
 package com.kedharsairam.langkraft.presentation.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -33,14 +29,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.kedharsairam.langkraft.presentation.theme.*
 import com.kedharsairam.langkraft.presentation.theme.LocalPalette
 import compose.icons.TablerIcons
@@ -50,9 +44,6 @@ import compose.icons.tablericons.ChevronRight
 import compose.icons.tablericons.Star as TablerStarIcon
 import compose.icons.tablericons.Bulb
 import compose.icons.tablericons.InfoCircle
-import compose.icons.tablericons.Settings
-import compose.icons.tablericons.World as TablerWorld
-import compose.icons.tablericons.Search as TablerSearch
 
 
 /**
@@ -101,7 +92,7 @@ fun Modifier.kraftPanel(fill: Color? = null, border: Dp = Spacing.Border): Modif
 @Composable
 fun RowDivider() {
     val C = LocalPalette.current
-    Box(Modifier.fillMaxWidth().height(Spacing.Hairline).background(C.Border.copy(alpha = 0.7f)))
+    Box(Modifier.fillMaxWidth().height(Spacing.Hairline).background(C.Hairline))
 }
 
 /** Footnote label in Inter; scales with the system font scale. */
@@ -249,7 +240,7 @@ fun SignalRow(
         Text(english, style = LangTypography.titleMedium, color = C.Ink)
         Text(romanization, style = RomanizationStyle, color = C.Ink,
             modifier = Modifier.semantics { heading() })
-        Text(youSay.replace("-", "-\u200B"), style = YouSayStyle, color = C.Accent)
+        Text(youSay.replace("-", "-\u200B"), style = YouSayStyle, color = C.Ink)
         if (tip.isNotBlank()) {
             Spacer(Modifier.height(Spacing.M))
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Accent))
@@ -327,26 +318,6 @@ fun KStepper(position: Int, total: Int, onPrev: () -> Unit, onNext: () -> Unit, 
     }
 }
 
-/** One icon family, one shape: state changes by tint + scale, never by swapping glyphs. */
-/** Solid star for the starred state; Tabler's outline star is used when not starred. */
-@Composable
-private fun FilledStar(tint: androidx.compose.ui.graphics.Color, modifier: Modifier) {
-    Canvas(modifier) {
-        val path = Path()
-        val radius = size.minDimension / 2f
-        val centre = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
-        for (i in 0 until 10) {
-            val angle = (-Math.PI / 2 + i * Math.PI / 5).toFloat()
-            val r = if (i % 2 == 0) radius else radius * 0.45f
-            val point = androidx.compose.ui.geometry.Offset(
-                centre.x + kotlin.math.cos(angle) * r, centre.y + kotlin.math.sin(angle) * r)
-            if (i == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-        }
-        path.close()
-        drawPath(path, tint)
-    }
-}
-
 @Composable
 fun StarToggle(isStarred: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val C = LocalPalette.current
@@ -420,96 +391,6 @@ fun KStepArrow(forward: Boolean, enabled: Boolean, onClick: () -> Unit, modifier
     }
 }
 
-/** The four bottom-bar destinations. Options opens the slide sheet, not a route. */
-enum class LangTab { LANGUAGES, SEARCH, HARD, OPTIONS }
-
-/** Standard bottom bar: four fixed destinations, navy surface, top hairline, sliding gold rule. */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-fun LangBottomBar(
-    current: LangTab,
-    onTab: (LangTab) -> Unit,
-    onLanguagesLongPress: () -> Unit = {},
-    modifier: Modifier = Modifier
-) {
-    val C = LocalPalette.current
-    // Fixed slots — identical on every screen, nothing appears or disappears.
-    val tabs = listOf(
-        LangTab.LANGUAGES to "Languages",
-        LangTab.SEARCH to "Search",
-        LangTab.HARD to "Hard",
-        LangTab.OPTIONS to "Options"
-    )
-    // Outer column already applies systemBars inset — do not apply navigationBars again.
-    Column(modifier.fillMaxWidth().background(C.Surface)) {
-        Box(Modifier.fillMaxWidth().height(Spacing.Border).background(C.Border))
-        BoxWithConstraints(Modifier.fillMaxWidth().height(96.dp)) {
-            val haptics = rememberKraftHaptics()
-            // One rule slides between fixed quarter-slots with a spring — no pop, no layout shift.
-            val density = LocalDensity.current
-            val slotPx = with(density) { (maxWidth / 4).toPx() }
-            val indentPx = with(density) { ((maxWidth / 4) - 36.dp).toPx() / 2f }
-            val activeIndex = tabs.indexOfFirst { it.first == current }.coerceAtLeast(0)
-            val progress by animateFloatAsState(
-                targetValue = activeIndex.toFloat(),
-                animationSpec = lgSpring(),
-                label = "indicatorX"
-            )
-            Box(Modifier.offset(y = 3.dp)
-                .graphicsLayer { translationX = progress * slotPx + indentPx }
-                .size(36.dp, 2.dp).background(C.Accent))
-            Row(Modifier.fillMaxWidth().height(96.dp).padding(bottom = 18.dp)) {
-                tabs.forEach { (tab, label) ->
-                    val active = tab == current
-                    val interaction = remember { MutableInteractionSource() }
-                    val pressed by interaction.collectIsPressedAsState()
-                    val halo by animateColorAsState(
-                        targetValue = if (pressed) C.Accent.copy(alpha = 0.16f) else Color.Transparent,
-                        animationSpec = lgTween(LgMotion.PRESS), label = "tabHalo"
-                    )
-                    val scale by animateFloatAsState(if (pressed) 0.97f else 1f,
-                        animationSpec = lgSpring(), label = "tabScale")
-                    val fg by animateColorAsState(
-                        targetValue = if (active) C.Accent else C.Muted,
-                        animationSpec = lgTween(LgMotion.FEEDBACK), label = "tabFg"
-                    )
-                    Box(Modifier.weight(1f).fillMaxHeight()
-                        .combinedClickable(
-                            interactionSource = interaction, indication = null,
-                            role = Role.Button,
-                            onClick = { haptics.tick(); onTab(tab) },
-                            onLongClick = if (tab == LangTab.LANGUAGES) ({ haptics.firm(); onLanguagesLongPress() }) else null
-                        ).semantics { selected = active },
-                        contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center) {
-                            Box(Modifier.size(40.dp).clip(CircleShape).background(halo), Alignment.Center) {
-                                when (tab) {
-                                    LangTab.LANGUAGES -> Icon(TablerIcons.TablerWorld, contentDescription = null,
-                                        tint = fg, modifier = Modifier.size(22.dp).graphicsLayer { scaleX = scale; scaleY = scale })
-                                    LangTab.SEARCH -> Icon(TablerIcons.TablerSearch, contentDescription = null,
-                                        tint = fg, modifier = Modifier.size(22.dp).graphicsLayer { scaleX = scale; scaleY = scale })
-                                    LangTab.HARD -> Icon(TablerIcons.TablerStarIcon, contentDescription = null,
-                                        tint = fg, modifier = Modifier.size(22.dp).graphicsLayer { scaleX = scale; scaleY = scale })
-                                    LangTab.OPTIONS -> Icon(TablerIcons.Settings, contentDescription = null,
-                                        tint = fg, modifier = Modifier.size(22.dp).graphicsLayer { scaleX = scale; scaleY = scale })
-                                }
-                            }
-                            // One accessible name per tab — no duplicate icon + label announcement.
-                            Text(label,
-                                style = if (LocalDensity.current.fontScale >= 1.5f)
-                                    LgCaption.copy(fontSize = 10.sp) else LgCaption,
-                                color = fg, maxLines = 1,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** A settings-style section: uppercase label over one grouped card, rows split by dividers. */
 @Composable
 fun OptionCard(title: String, rows: List<@Composable () -> Unit>) {
     val C = LocalPalette.current

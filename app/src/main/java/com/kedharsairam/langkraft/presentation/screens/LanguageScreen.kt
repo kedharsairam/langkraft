@@ -168,7 +168,8 @@ fun LanguageScreen(
                     val lessonVisible = if (openLesson != null) s.phrases.filter { it.theme == openLesson } else emptyList()
                     val lessonPos = if (lessonVisible.isNotEmpty()) s.index.coerceIn(0, lessonVisible.size - 1) else 0
 
-                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                        contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
                         if (openLesson == null) {
                             SECTIONS.forEach { section ->
                                 val lessons = themes.filter { it in section.ids }
@@ -287,7 +288,8 @@ private fun BriefingScreen(
             })
         Column(Modifier.fillMaxWidth().weight(1f)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.Screen),
+            .padding(horizontal = Spacing.Screen)
+            .padding(bottom = Spacing.BarReserve),
             verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
             Text("Ready for $languageName", style = LgTitle1, color = C.Ink)
             Text("A few key tips before you start.", style = LgSubhead, color = C.Muted)

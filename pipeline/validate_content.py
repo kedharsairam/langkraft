@@ -4,6 +4,7 @@ Every language must pass before it ships. Checks the rules that matter and that
 tests do not currently cover: full lesson coverage, Latin-script-only, anchors,
 provenance, and CAPS stress.
 """
+import datetime
 import json, os, re, sys, unicodedata
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "langkraft")
@@ -94,9 +95,11 @@ def is_latin_script(s, allow_telugu=False):
     return True
 
 
-def validate(code):
+def validate(code, base=None):
+    """Validate one language. `base` lets the self-test run against a mutated copy."""
+    base = base or BASE
     errors = []
-    path = os.path.join(BASE, f"{code}.jsonl")
+    path = os.path.join(base, f"{code}.jsonl")
     if not os.path.exists(path):
         return [f"missing {path}"]
     rows = []
@@ -132,6 +135,8 @@ def validate(code):
             errors.append(f"row {i}: lang {r.get('lang')} != {code}")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("checked", ""))):
             errors.append(f"row {i}: bad checked date")
+        elif str(r.get("checked", "")) > datetime.date.today().isoformat():
+            errors.append(f"row {i}: checked date is in the future")
         if not ALLOWED_SOURCE.match(str(r.get("source", ""))):
             errors.append(f"row {i}: bad source string")
         if not re.fullmatch(r"LingoHut L\d{2,3}: .+", str(r.get("anchor", ""))):
@@ -172,7 +177,7 @@ def validate(code):
                     errors.append(f"row {i}: {field} has native script {c!r}")
                     break
     for extra, loader in (("numbers", True), ("soundcheck", False)):
-        p = os.path.join(BASE, f"{extra}-{code}.json")
+        p = os.path.join(base, f"{extra}-{code}.json")
         if not os.path.exists(p):
             errors.append(f"missing {p}")
             continue
@@ -180,6 +185,16 @@ def validate(code):
             d = json.load(open(p, encoding="utf-8"))
             if loader and len(d) < 20:
                 errors.append(f"{extra} has only {len(d)} entries")
+            if not loader:
+                expected_keys = {"lang", "newSounds", "rhythm", "registerFirst", "trap"}
+                if not isinstance(d, dict) or set(d.keys()) != expected_keys:
+                    errors.append(f"{extra}: expected exactly {sorted(expected_keys)}")
+                else:
+                    if d.get("lang") != code:
+                        errors.append(f"{extra}: lang {d.get('lang')} != {code}")
+                    for key in ("newSounds", "rhythm", "registerFirst", "trap"):
+                        if not str(d.get(key, "")).strip():
+                            errors.append(f"{extra}: empty {key}")
             if loader:
                 for j, n in enumerate(d, 1):
                     ys = str(n.get("youSay", ""))
@@ -187,6 +202,8 @@ def validate(code):
                         errors.append(f"{extra} row {j}: youSay has no CAPS stress")
                     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(n.get("checked", ""))):
                         errors.append(f"{extra} row {j}: bad checked date")
+                    elif str(n.get("checked", "")) > datetime.date.today().isoformat():
+                        errors.append(f"{extra} row {j}: checked date is in the future")
                     if not ALLOWED_SOURCE.match(str(n.get("source", ""))):
                         errors.append(f"{extra} row {j}: bad source string")
                 values = [str(n.get("value", "")) for n in d]
@@ -202,18 +219,32 @@ def validate(code):
                         break
         except Exception as e:
             errors.append(f"{extra}: bad JSON {e}")
-    cat = os.path.join(BASE, "catalog.json")
+    cat = os.path.join(base, "catalog.json")
     if os.path.exists(cat):
-        codes = {x["code"] for x in json.load(open(cat, encoding="utf-8"))}
+        catalog = json.load(open(cat, encoding="utf-8"))
+        codes = {x["code"] for x in catalog}
         if code not in codes:
             errors.append("code missing from catalog.json")
+        matches = [x for x in catalog if x["code"] == code]
+        if len(matches) != 1:
+            errors.append(f"catalog: {code} appears {len(matches)} times")
+        else:
+            entry = matches[0]
+            if not str(entry.get("name", "")).strip():
+                errors.append("catalog: empty language name")
+            if entry.get("status") not in ("committed", "bench"):
+                errors.append(f"catalog: bad status {entry.get('status')!r}")
+            if entry.get("kitTotal") != len(rows):
+                errors.append(f"catalog: kitTotal {entry.get('kitTotal')} != {len(rows)} rows")
     # The emergency card is a build-time copy; it must match the shipped rows exactly.
-    epath = os.path.join(BASE, "emergency.json")
+    epath = os.path.join(base, "emergency.json")
     if os.path.exists(epath):
         try:
             card = json.load(open(epath, encoding="utf-8"))
             prompts = card["prompts"]
             entries = card["languages"][code]
+            if len(prompts) != 11 or len(entries) != 11:
+                errors.append(f"emergency: expected 11 lines, got {len(prompts)} prompts / {len(entries)} entries")
             if [x["english"] for x in entries] != prompts:
                 errors.append("emergency: prompt order/content mismatch")
             by_english = {r["english"]: r for r in rows}
@@ -232,7 +263,8 @@ def validate(code):
 
 if __name__ == "__main__":
     code = sys.argv[1]
-    errs = validate(code)
+    base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None
+    errs = validate(code, base=base)
     if errs:
         print(f"FAIL {code}: {len(errs)} error(s)")
         for e in errs[:40]:

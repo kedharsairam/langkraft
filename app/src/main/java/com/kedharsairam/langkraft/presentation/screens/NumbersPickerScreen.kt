@@ -53,7 +53,7 @@ fun NumbersPickerScreen(
                 } else {
                 Text("Choose a language to see its numbers.", style = LgSubhead, color = C.Muted)
                 Spacer(Modifier.height(Spacing.M))
-                LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
                     item { PlainSectionHeader("Ready", committed.size) }
                     itemsIndexed(committed, key = { _, info -> info.code }) { i, info ->
                         SignalLanguageRow(info.name, showDivider = i < committed.lastIndex) { onLanguage(info.code) }

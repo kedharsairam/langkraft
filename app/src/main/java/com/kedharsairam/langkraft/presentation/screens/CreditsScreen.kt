@@ -44,7 +44,7 @@ fun CreditsScreen(onBack: () -> Unit) {
         } else {
             Text(text, style = LgBody, color = C.Muted,
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.Screen, vertical = Spacing.M))
+                    .padding(horizontal = Spacing.Screen, vertical = Spacing.M).padding(bottom = Spacing.BarReserve))
         }
     }
 }

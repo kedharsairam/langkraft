@@ -4,10 +4,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.kedharsairam.langkraft.R
+import androidx.compose.ui.text.font.FontStyle
 
 // Bundled OFL fonts — offline, full Latin Extended coverage verified against all 19 languages.
 private val serifRegular = Font(R.font.source_serif_4_regular, weight = FontWeight.Normal)
@@ -26,6 +26,7 @@ object KraftFonts {
     val Serif = FontFamily(serifRegular, serifBold, serifItalic, serifItalicBold)
     /** One family for every piece of UI text. */
     val Body = FontFamily(interRegular, interMedium, interSemiBold, interBold)
+    val Mono = FontFamily.Monospace   // spoken text and numbers, per the locked system
 }
 
 // Apple-aligned type scale (iOS "Large" values in sp). One family, size + weight hierarchy.
@@ -40,12 +41,12 @@ val LgSubhead = TextStyle(fontFamily = KraftFonts.Body, fontSize = 15.sp, lineHe
 val LgFootnote = TextStyle(fontFamily = KraftFonts.Body, fontSize = 13.sp, lineHeight = 18.sp)
 val LgCaption = TextStyle(fontFamily = KraftFonts.Body, fontSize = 12.sp, lineHeight = 16.sp)
 
-/** The romanized phrase — the only large serif text in the app. */
-val LgRomanization = TextStyle(fontFamily = KraftFonts.Serif, fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold)
+/** The spoken line: mono bold 28sp, ink. Numbers use the same family. */
+val LgRomanization = TextStyle(fontFamily = KraftFonts.Mono, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
 
-/** The pronunciation line — the only italic serif text in the app. */
-val LgYouSay = TextStyle(fontFamily = KraftFonts.Serif, fontSize = 26.sp, lineHeight = 34.sp,
-    fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)
+/** The pronunciation line: mono bold 22sp, ink — stress caps carry the emphasis, not colour. */
+val LgYouSay = TextStyle(fontFamily = KraftFonts.Mono, fontSize = 22.sp, lineHeight = 30.sp,
+    fontWeight = FontWeight.Bold)
 
 /** Compact pronunciation for dense lists and grids — the only allowed size variant. */
 val LgYouSayCompact = LgYouSay.copy(fontSize = 20.sp, lineHeight = 26.sp)

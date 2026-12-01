@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @Serializable
 data class UserBackup(
@@ -23,6 +25,7 @@ data class UserBackup(
     val positions: Map<String, Int> = emptyMap(),
     val visited: Map<String, List<String>> = emptyMap(),
     val lastLang: String? = null,
+    val recentLangs: String = "",
     val reduceMotion: Boolean? = null,
     val haptics: Boolean? = null,
 )
@@ -42,11 +45,18 @@ object BackupCodec {
 }
 
 class UserStateRepository(private val context: Context) : UpdateCacheStore {
+    private val writeMutex = Mutex()
+
+    /** One serialized path for every write, so a resume cannot interleave with an import. */
+    private suspend fun editPrefs(block: (MutablePreferences) -> Unit) {
+        writeMutex.withLock { context.userDataStore.edit { block(it) } }
+    }
+
     fun position(lang: String, theme: Int): Flow<Int> =
         context.userDataStore.data.map { it[Key.pos(lang, theme)]?.toIntOrNull() ?: 0 }
 
     suspend fun savePosition(lang: String, theme: Int, index: Int) {
-        context.userDataStore.edit { it[Key.pos(lang, theme)] = index.toString() }
+        editPrefs { it[Key.pos(lang, theme)] = index.toString() }
     }
 
     /** The set of lessons actually opened — the honest basis for "lessons studied". */
@@ -56,7 +66,7 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
         }
 
     suspend fun markVisited(lang: String, theme: Int) {
-        context.userDataStore.edit { prefs ->
+        editPrefs { prefs ->
             val cur = prefs[Key.visited(lang)] ?: emptySet()
             prefs[Key.visited(lang)] = cur + theme.toString()
         }
@@ -66,28 +76,37 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
         context.userDataStore.data.map { it[Key.lastLang] }
 
     suspend fun saveLastLang(lang: String) {
-        context.userDataStore.edit { it[Key.lastLang] = lang }
+        editPrefs { prefs ->
+            prefs[Key.lastLang] = lang
+            val recent = (prefs[Key.recentLangs] ?: "")
+                .split(",").filter { it.isNotBlank() && it != lang }
+            prefs[Key.recentLangs] = (listOf(lang) + recent).take(3).joinToString(",")
+        }
+    }
+
+    fun recentLangs(): Flow<List<String>> = context.userDataStore.data.map { prefs ->
+        (prefs[Key.recentLangs] ?: "").split(",").filter { it.isNotBlank() }
     }
 
     fun starred(lang: String): Flow<Set<String>> =
         context.userDataStore.data.map { it[Key.star(lang)] ?: emptySet() }
 
     suspend fun toggleStar(lang: String, phraseId: String) {
-        context.userDataStore.edit { prefs ->
+        editPrefs { prefs ->
             val cur = prefs[Key.star(lang)] ?: emptySet()
             prefs[Key.star(lang)] = if (phraseId in cur) cur - phraseId else cur + phraseId
         }
     }
 
     suspend fun clearStarred(lang: String) {
-        context.userDataStore.edit { it.remove(Key.star(lang)) }
+        editPrefs { it.remove(Key.star(lang)) }
     }
 
     fun soundAcked(lang: String): Flow<Boolean> =
         context.userDataStore.data.map { it[Key.soundAck(lang)] == "1" }
 
     suspend fun setSoundAcked(lang: String) {
-        context.userDataStore.edit { it[Key.soundAck(lang)] = "1" }
+        editPrefs { it[Key.soundAck(lang)] = "1" }
     }
 
     fun starredMap(codes: List<String>): Flow<Map<String, Set<String>>> =
@@ -114,13 +133,13 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
     }.first()
 
     suspend fun setReduceMotion(enabled: Boolean?) {
-        context.userDataStore.edit { prefs ->
+        editPrefs { prefs ->
             if (enabled == null) prefs.remove(Key.reduceMotion) else prefs[Key.reduceMotion] = enabled
         }
     }
 
     suspend fun setHaptics(enabled: Boolean) {
-        context.userDataStore.edit { it[Key.haptics] = enabled }
+        editPrefs { it[Key.haptics] = enabled }
     }
 
     private val updateJson = Json { ignoreUnknownKeys = true }
@@ -131,7 +150,7 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
         }
 
     override suspend fun write(cache: UpdateCache) {
-        context.userDataStore.edit { it[Key.updateCache] = updateJson.encodeToString(cache) }
+        editPrefs { it[Key.updateCache] = updateJson.encodeToString(cache) }
     }
 
     /** Export on-device state only. The transient update cache is deliberately excluded. */
@@ -165,6 +184,7 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
             exportedAt = java.time.LocalDate.now().toString(),
             stars = stars, acks = acks, positions = positions, visited = visited,
             lastLang = prefs[Key.lastLang] as? String,
+            recentLangs = prefs[Key.recentLangs] as? String ?: "",
             reduceMotion = prefs[Key.reduceMotion] as? Boolean,
             haptics = prefs[Key.haptics] as? Boolean,
         ))
@@ -174,12 +194,12 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
     suspend fun importBackup(json: String, merge: Boolean): ImportResult {
         val backup = BackupCodec.decode(json) ?: return ImportResult.BadFile
         BackupCodec.validate(backup)?.let { return it }
-        context.userDataStore.edit { prefs ->
+        editPrefs { prefs ->
             if (!merge) {
                 prefs.asMap().keys.filter {
                     val n = it.name
                     n.startsWith("star_") || n.startsWith("visited_") || n.startsWith("ack_") ||
-                        n.startsWith("pos_") || n == "last_lang" || n == "reduce_motion" || n == "haptics"
+                        n.startsWith("pos_") || n == "last_lang" || n == "recent_langs" || n == "reduce_motion" || n == "haptics"
                 }.forEach { prefs.remove(it) }
             }
             backup.stars.forEach { (lang, ids) ->
@@ -197,6 +217,7 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
                 }
             }
             backup.lastLang?.let { prefs[Key.lastLang] = it }
+            if (backup.recentLangs.isNotBlank()) prefs[Key.recentLangs] = backup.recentLangs
             backup.reduceMotion?.let { prefs[Key.reduceMotion] = it }
             backup.haptics?.let { prefs[Key.haptics] = it }
         }
@@ -205,7 +226,7 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
 
     /** Reset only the sound-check acknowledgements — nothing else in the store is touched. */
     suspend fun resetSoundChecks() {
-        context.userDataStore.edit { prefs: MutablePreferences ->
+        editPrefs { prefs: MutablePreferences ->
             val ackKeys = prefs.asMap().keys.filter { it.name.startsWith("ack_") }
             ackKeys.forEach { prefs.remove(it) }
         }
@@ -217,6 +238,7 @@ private object Key {
     fun visited(lang: String) = stringSetPreferencesKey("visited_$lang")
     fun star(lang: String) = stringSetPreferencesKey("star_$lang")
     val lastLang = stringPreferencesKey("last_lang")
+    val recentLangs = stringPreferencesKey("recent_langs")
     val reduceMotion = androidx.datastore.preferences.core.booleanPreferencesKey("reduce_motion")
     val haptics = androidx.datastore.preferences.core.booleanPreferencesKey("haptics")
     val updateCache = stringPreferencesKey("update_cache")

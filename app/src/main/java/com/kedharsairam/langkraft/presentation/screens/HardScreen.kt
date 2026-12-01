@@ -81,7 +81,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
             is HardUiState.Ready -> {
                 if (entry != null) {
                     // Detail — cycles only the starred pile, clamped at both ends.
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = Spacing.BarReserve)) {
                         Spacer(Modifier.height(Spacing.S))
                         AnimatedContent(
                             targetState = (pos ?: 0),
@@ -128,7 +128,8 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
                     Text("Your starred pile. Review when you want.", style = LgSubhead, color = C.Muted)
                     Spacer(Modifier.height(Spacing.M))
                     LazyColumn(Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                        contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
                         s.phrases.mapIndexed { idx, e -> idx to e }
                             .groupBy { it.second.lang }.forEach { (_, entries) ->
                                 item(key = "hdr-$entries") {
@@ -186,7 +187,7 @@ private fun HardPhraseCard(
                 Text(english, style = LgCallout, color = C.Ink)
                 Spacer(Modifier.height(Spacing.Xs))
                 Text(romanization, style = LgTitle3, color = C.Ink)
-                Text(youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
+                Text(youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Ink)
             }
             Spacer(Modifier.width(Spacing.Xs))
             StarToggle(isStarred = true, onClick = onUnstar)

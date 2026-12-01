@@ -9,6 +9,7 @@ import com.kedharsairam.langkraft.domain.DomainResult
 import com.kedharsairam.langkraft.domain.ErrorReason
 import com.kedharsairam.langkraft.domain.LanguageInfo
 import com.kedharsairam.langkraft.domain.Phrase
+import com.kedharsairam.langkraft.domain.orderRecent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +24,8 @@ sealed interface HomeUiState {
         val languages: List<LanguageInfo>,
         val phraseCounts: Map<String, Int> = emptyMap(),
         val lastLang: LanguageInfo? = null,
-        val visitedCounts: Map<String, Int> = emptyMap()
+        val visitedCounts: Map<String, Int> = emptyMap(),
+        val recent: List<LanguageInfo> = emptyList()
     ) : HomeUiState
     data class Failed(val reason: ErrorReason) : HomeUiState
 }
@@ -56,7 +58,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             val lastCode = repo.lastLang().first()
             val lastLang = langs.firstOrNull { it.code == lastCode }
             val visitedCounts = langs.associate { it.code to repo.visited(it.code).first().size }
-            _state.value = HomeUiState.Ready(langs, phraseCounts, lastLang, visitedCounts)
+            val recentCodes = orderRecent(repo.recentLangs().first(), lastCode, langs.map { it.code })
+            val byCode = langs.associateBy { it.code }
+            val recent = recentCodes.mapNotNull { byCode[it] }
+            _state.value = HomeUiState.Ready(langs, phraseCounts, lastLang, visitedCounts, recent)
         }
     }
 }

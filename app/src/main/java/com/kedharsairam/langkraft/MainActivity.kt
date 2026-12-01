@@ -13,6 +13,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
+import com.kedharsairam.langkraft.presentation.components.glass.GlassBox
+import com.kedharsairam.langkraft.presentation.components.glass.GlassContainer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.*
@@ -20,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Alignment
@@ -126,6 +129,7 @@ fun LangKraftNav(onExit: () -> Unit) {
     var briefingDismissed by rememberSaveable { mutableStateOf(setOf<String>()) }
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as LangKraftApp
     val repo = remember { UserStateRepository(app) }
+    val wideNav = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp >= 600.dp
 
     val dest = backStack?.destination
     val activeTab = when (dest?.route) {
@@ -139,9 +143,12 @@ fun LangKraftNav(onExit: () -> Unit) {
         else -> LangTab.LANGUAGES
     }
 
+    GlassContainer(
+        modifier = Modifier.fillMaxSize(),
+        content = {
     androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = Modifier.fillMaxSize()
-            .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars)
+            .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Top))
     ) {
     val wide = maxWidth >= 600.dp
     Row(modifier = Modifier.fillMaxSize()) {
@@ -271,29 +278,50 @@ fun LangKraftNav(onExit: () -> Unit) {
                 }
             )
         }
-        if (!wide) LangBottomBar(
-            current = activeTab,
-            onTab = { tab ->
-                when (tab) {
-                    LangTab.LANGUAGES -> nav.openTab(Home)
-                    LangTab.SEARCH -> nav.openTab(Search)
-                    LangTab.HARD -> nav.openTab(Hard)
-                    LangTab.OPTIONS -> nav.openTab(Options)
-                }
-            },
-            // Long-press is a hard reset: clear the whole stack and land on the
-            // language list regardless of where the user is.
-            onLanguagesLongPress = {
-                confirmExit = false
-                nav.navigate(Home) {
-                    popUpTo<Home> { inclusive = true }
-                    launchSingleTop = true
-                }
-            }
-        )
         } // Column (content)
         } // Row
     } // BoxWithConstraints
+        },
+        glassContent = {
+        if (!wideNav) {
+            GlassBox(
+                modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(vertical = 2.dp)
+                    .padding(horizontal = 24.dp)
+                    .fillMaxWidth(),
+                blur = 0.95f,
+                scale = 0.12f,
+                centerDistortion = 0f,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(50.dp),
+                elevation = 8.dp,
+                tint = Color.White.copy(alpha = 0.28f),
+                darkness = 0.03f,
+                warpEdges = 0.22f,
+            ) {
+                LangBottomBar(
+                    current = activeTab,
+                    onTab = { tab ->
+                        when (tab) {
+                            LangTab.LANGUAGES -> nav.openTab(Home)
+                            LangTab.SEARCH -> nav.openTab(Search)
+                            LangTab.HARD -> nav.openTab(Hard)
+                            LangTab.OPTIONS -> nav.openTab(Options)
+                        }
+                    },
+                    onLanguagesLongPress = {
+                        confirmExit = false
+                        nav.navigate(Home) {
+                            popUpTo<Home> { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
+        }
+        }
+    )
+
 } // LangKraftNav
 
 /** Left rail for wide windows — same four destinations as the bottom bar. */

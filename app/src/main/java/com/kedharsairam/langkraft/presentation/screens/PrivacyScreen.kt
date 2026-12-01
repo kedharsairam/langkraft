@@ -17,7 +17,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(C.Ground)) {
         KTopBar("Privacy", onBack = onBack)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.Screen)) {
+            .padding(horizontal = Spacing.Screen).padding(bottom = Spacing.BarReserve)) {
             Spacer(Modifier.height(Spacing.S))
             Text("LangKraft collects no data.", style = LgTitle2, color = C.Ink)
             Spacer(Modifier.height(Spacing.M))
