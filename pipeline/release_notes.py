@@ -37,6 +37,7 @@ def main():
         marker = f"## {version} "
         if marker in text:
             body = text.split(marker, 1)[1].split("\n## ", 1)[0].strip()
+            body = re.sub(r"^—[^\n]*\n", "", body).strip()
             print()
             print("Release notes:")
             print(body)

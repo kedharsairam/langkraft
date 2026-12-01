@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.10.0 — 2026-12-02
+
+- Restored LangKraft's approved visual identity after owner feedback: navy palette, serif reading
+  hero, gold italic pronunciation, rounded cards, quiet borders and directional transitions. The
+  glass bar, grouped Home, recents, accessibility semantics, tests and validation work are kept.
+- Fixed bottom-bar clearance on fixed action rows that the earlier scroll-container pass missed:
+  the sound-check `Acknowledge` button and the lesson `Show to a local` / stepper row.
+- Replaced the single bottom reserve with per-screen values measured on device at 420 dpi:
+  104dp for ordinary screens, 132dp for dense lists, 128dp for the lesson row, 120dp for the
+  briefing action. Measured clearance is now 33–59 dp across the app.
+
 ## 2.9.0 — 2026-12-01
 
 - Floating WallKraft-style glass bottom bar with a ported AGSL displacement engine; every scrollable

@@ -48,6 +48,7 @@ class BackupInstrumentedTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val repo = UserStateRepository(ctx)
         val before = repo.exportBackup()
+        repo.importBackup("""{"schema":1}""", false)   // clear leftover recents from manual device use
         repo.saveLastLang("spa")
         repo.saveLastLang("fra")
         val recent = repo.recentLangs().first()
@@ -62,6 +63,7 @@ class BackupInstrumentedTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val repo = UserStateRepository(ctx)
         val before = repo.exportBackup()
+        repo.importBackup("""{"schema":1}""", false)
         coroutineScope {
             launch { repo.saveLastLang("spa") }
             launch { repo.saveLastLang("fra") }
