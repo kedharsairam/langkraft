@@ -26,9 +26,15 @@ class SmokeTest {
             rule.onAllNodesWithText("Emergency phrases").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Emergency phrases").assertExists()
-        // LazyList-specific scroll: works regardless of screen height and composition state.
-        rule.onNodeWithTag("homeList").performScrollToNode(hasText("Languages"))
-        rule.waitForIdle()
+        // Home content is async and the header may be below the fold. Poll until the catalog is
+        // ready AND the header is composed, nudging the list each time.
+        rule.waitUntil(timeoutMillis = 25_000) {
+            if (rule.onAllNodesWithText("Languages").fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
+            try {
+                rule.onNodeWithTag("homeList").performScrollToNode(hasText("Languages"))
+            } catch (e: Throwable) { /* catalog not ready yet */ }
+            false
+        }
         rule.onAllNodesWithText("Languages").assertCountEquals(1)
         rule.onNodeWithText("Home").assertExists()
     }
