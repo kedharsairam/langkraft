@@ -1,7 +1,7 @@
 package com.kedharsairam.langkraft.presentation.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -94,8 +94,9 @@ fun LangBottomBar(
             val pressed by interaction.collectIsPressedAsState()
             val scale by animateFloatAsState(
                 targetValue = if (pressed) 0.9f else 1f,
-                animationSpec = if (reduceMotion) androidx.compose.animation.core.snap()
-                    else tween(com.kedharsairam.langkraft.presentation.theme.LgMotion.PRESS),
+                animationSpec = if (reduceMotion)
+                    spring(dampingRatio = 1f, stiffness = 5000f)
+                else spring(dampingRatio = 0.6f, stiffness = 500f),
                 label = "tabPress",
             )
             Column(

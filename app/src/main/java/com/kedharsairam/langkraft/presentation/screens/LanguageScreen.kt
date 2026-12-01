@@ -262,7 +262,8 @@ fun LanguageScreen(
                             Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen))
                         Spacer(Modifier.height(Spacing.S))
                         KStepper(lessonPos + 1, lessonVisible.size, { vm.prev() }, { vm.next() })
-                        Spacer(Modifier.height(Spacing.S))
+                        // This row is outside the LazyColumn, so its bottom needs the bar reserve too.
+                        Spacer(Modifier.height(Spacing.BarReserve))
                     }
                 }
                 }

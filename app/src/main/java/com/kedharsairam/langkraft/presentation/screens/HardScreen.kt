@@ -187,7 +187,7 @@ private fun HardPhraseCard(
                 Text(english, style = LgCallout, color = C.Ink)
                 Spacer(Modifier.height(Spacing.Xs))
                 Text(romanization, style = LgTitle3, color = C.Ink)
-                Text(youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Ink)
+                Text(youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
             }
             Spacer(Modifier.width(Spacing.Xs))
             StarToggle(isStarred = true, onClick = onUnstar)

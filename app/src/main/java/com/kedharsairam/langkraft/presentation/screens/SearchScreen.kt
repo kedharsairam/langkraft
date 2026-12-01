@@ -190,7 +190,7 @@ private fun ResultRow(
                 Text(p.english, style = LgCallout, color = C.Ink)
                 Spacer(Modifier.height(Spacing.Xs))
                 Text(p.romanization, style = LgTitle3, color = C.Ink)
-                Text(p.youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Ink)
+                Text(p.youSay.replace("-", "-\u200B"), style = LgYouSayCompact, color = C.Accent)
             }
             Spacer(Modifier.width(Spacing.Xs))
             StarToggle(isStarred = starred, onClick = onStar)

@@ -240,7 +240,7 @@ fun SignalRow(
         Text(english, style = LangTypography.titleMedium, color = C.Ink)
         Text(romanization, style = RomanizationStyle, color = C.Ink,
             modifier = Modifier.semantics { heading() })
-        Text(youSay.replace("-", "-\u200B"), style = YouSayStyle, color = C.Ink)
+        Text(youSay.replace("-", "-\u200B"), style = YouSayStyle, color = C.Accent)
         if (tip.isNotBlank()) {
             Spacer(Modifier.height(Spacing.M))
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Accent))
