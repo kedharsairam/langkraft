@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -50,7 +51,8 @@ fun HomeScreen(
     ReloadOnResume { vm.refresh() }
 
     Column(Modifier.fillMaxSize().background(C.Ground)) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("homeList"),
+            contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
             item(key = "hero") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen,
                     vertical = Spacing.S), verticalAlignment = Alignment.CenterVertically) {
