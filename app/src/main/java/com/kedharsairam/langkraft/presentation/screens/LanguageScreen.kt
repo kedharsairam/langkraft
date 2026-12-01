@@ -299,7 +299,9 @@ private fun BriefingScreen(
             BriefBlock("Trap", sound.trap, TablerIcons.AlertTriangle)
             Spacer(Modifier.height(Spacing.S))
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen, vertical = Spacing.S)) {
+        Column(Modifier.fillMaxWidth()
+            .padding(horizontal = Spacing.Screen, vertical = Spacing.S)
+            .padding(bottom = Spacing.BarReserve)) {
             KPrimary("Acknowledge", onAck)
         }
     }
