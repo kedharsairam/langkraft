@@ -7,10 +7,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -27,15 +26,9 @@ class SmokeTest {
             rule.onAllNodesWithText("Emergency phrases").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Emergency phrases").assertExists()
-        // On shorter screens the section header is below the fold; LazyColumn only composes
-        // visible items, so scroll until it exists before asserting.
-        repeat(12) {
-            if (rule.onAllNodesWithText("Languages").fetchSemanticsNodes().isNotEmpty()) return@repeat
-            rule.onNodeWithTag("homeList").performTouchInput {
-                swipeUp(startY = bottom * 0.85f, endY = bottom * 0.2f, durationMillis = 250)
-            }
-            rule.waitForIdle()
-        }
+        // LazyList-specific scroll: works regardless of screen height and composition state.
+        rule.onNodeWithTag("homeList").performScrollToNode(hasText("Languages"))
+        rule.waitForIdle()
         rule.onAllNodesWithText("Languages").assertCountEquals(1)
         rule.onNodeWithText("Home").assertExists()
     }
