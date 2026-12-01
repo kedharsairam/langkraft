@@ -48,7 +48,7 @@ fun EmergencyLanguagesScreen(
                 } else {
                     Text("Choose a language for the emergency card.", style = LgSubhead, color = C.Muted)
                     Spacer(Modifier.height(Spacing.M))
-                    LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
+                    LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = Spacing.BarReserveDense)) {
                         item { PlainSectionHeader("Ready", committed.size) }
                         itemsIndexed(committed, key = { _, info -> info.code }) { i, info ->
                             SignalLanguageRow(info.name, showDivider = i < committed.lastIndex) {

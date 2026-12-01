@@ -16,6 +16,11 @@ object Spacing {
     val Hairline = 1.dp
     val Radius = 14.dp
     val CardRadius = 14.dp
-    /** Clear space for the floating glass bar plus the gesture area; one 8dp step above the measured tight case. */
+    /** Measured 2026-12-02 on the Pixel 8a (420 dpi). Pill outline starts at y=2140 of 2400.
+     *  Reserve is chosen per screen: dense lists need 132dp, ordinary lists clear at 104dp,
+     *  and fixed action rows get their own values. */
     val BarReserve = 104.dp
+    val BarReserveDense = 132.dp
+    val BarReserveLesson = 128.dp
+    val BarReserveBriefing = 120.dp
 }
