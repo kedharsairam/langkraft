@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — feature and visual pass from owner review
+## 2.11.0 — 2026-12-02
 
 - Home situation chips (Basics through Travel & emergency) jump into the current language.
 - Language catalogue is now a compact two-column tile grid (one column at 2x font scale), separate
