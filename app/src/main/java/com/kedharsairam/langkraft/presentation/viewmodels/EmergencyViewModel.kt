@@ -30,12 +30,17 @@ class EmergencyViewModel(app: Application) : AndroidViewModel(app) {
             val card = store.emergency()
             val catalog = store.catalog()
             if (card is DomainResult.Success && catalog is DomainResult.Success) {
-                val name = catalog.data.firstOrNull { it.code == code }?.name ?: code
-                _state.value = EmergencyUiState(
-                    loading = false,
-                    languageName = name,
-                    lines = card.data.languages[code].orEmpty(),
-                )
+                val known = catalog.data.any { it.code == code }
+                val lines = card.data.languages[code].orEmpty()
+                _state.value = if (known && lines.isNotEmpty()) {
+                    EmergencyUiState(
+                        loading = false,
+                        languageName = catalog.data.first { it.code == code }.name,
+                        lines = lines,
+                    )
+                } else {
+                    EmergencyUiState(loading = false, failed = true)
+                }
             } else {
                 _state.value = EmergencyUiState(loading = false, failed = true)
             }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added fail-capable domain Result tests, unknown emergency/numbers deep-link tests and compare-mode
+  coverage; unknown emergency codes now show a visible failure state.
+- ADR 0007 records Apple-alignment boundaries: locked product decisions stay divergent.
+
 ## 2.11.0 — 2026-12-02
 
 - Home situation chips (Basics through Travel & emergency) jump into the current language.
