@@ -109,7 +109,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
                         onPrev = { selected = com.kedharsairam.langkraft.domain.prevIndex((pos ?: 0), s.phrases.size) },
                         onNext = { selected = com.kedharsairam.langkraft.domain.nextIndex((pos ?: 0), s.phrases.size) }
                     )
-                    Spacer(Modifier.height(Spacing.S))
+                    Spacer(Modifier.height(LocalBottomBarReserve.current + Spacing.S))
                 } else if (s.phrases.isEmpty()) {
                     // Calm, centered empty state — one headline and one clear next step.
                     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center,
@@ -151,7 +151,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
                     }
                     Spacer(Modifier.height(Spacing.S))
                     KActionButton("Clear all hard phrases", { confirmClear = true })
-                    Spacer(Modifier.height(Spacing.S))
+                    Spacer(Modifier.height(LocalBottomBarReserve.current + Spacing.S))
                 }
             }
         }

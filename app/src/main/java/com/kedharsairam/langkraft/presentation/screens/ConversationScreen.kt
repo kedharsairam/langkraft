@@ -85,7 +85,7 @@ fun ConversationScreen(
                     { if (safe > 0) index = safe - 1 },
                     { if (safe < steps.lastIndex) index = safe + 1 },
                     Modifier.padding(horizontal = Spacing.Screen))
-                Spacer(Modifier.height(LocalBottomBarReserve.current))
+                Spacer(Modifier.height(LocalBottomBarReserve.current + Spacing.S))
             }
         }
     }

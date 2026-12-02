@@ -304,13 +304,13 @@ fun LangKraftNav(onExit: () -> Unit) {
         if (!wideNav) {
             Box(
                 Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                    .onSizeChanged { size ->
+                        barReserve = (size.height / barDensity.density).dp + 16.dp
+                    }
                     .windowInsetsPadding(insetPadding)
                     .padding(bottom = 24.dp)
                     .padding(horizontal = 32.dp)
                     .fillMaxWidth()
-                    .onSizeChanged { size ->
-                        barReserve = (size.height / barDensity.density).dp + 16.dp
-                    }
             ) {
             glassScope.GlassBox(
                 modifier = Modifier.fillMaxWidth(),

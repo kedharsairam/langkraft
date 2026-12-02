@@ -303,7 +303,7 @@ fun LanguageScreen(
                         Spacer(Modifier.height(Spacing.S))
                         KStepper(lessonPos + 1, lessonVisible.size, { vm.prev() }, { vm.next() })
                         // Fixed action row outside the LazyColumn — measured 20dp clearance at 104dp.
-                        Spacer(Modifier.height(LocalBottomBarReserve.current))
+                        Spacer(Modifier.height(LocalBottomBarReserve.current + Spacing.S))
                     }
                 }
                 }
@@ -330,7 +330,7 @@ private fun BriefingScreen(
         Column(Modifier.fillMaxWidth().weight(1f)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Spacing.Screen)
-            .bottomBarReserve(),
+            .bottomBarReserve(Spacing.S),
             verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
             Text("Ready for $languageName", style = LgTitle1, color = C.Ink)
             Text("A few key tips before you start.", style = LgSubhead, color = C.Muted)
