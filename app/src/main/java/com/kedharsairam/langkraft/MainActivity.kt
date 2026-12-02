@@ -300,15 +300,20 @@ fun LangKraftNav(onExit: () -> Unit) {
     } // BoxWithConstraints
         },
         glassContent = {
+        val glassScope = this
         if (!wideNav) {
-            GlassBox(
-                modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+            Box(
+                Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
                     .windowInsetsPadding(insetPadding)
-                    .padding(bottom = 8.dp)
+                    .padding(bottom = 24.dp)
+                    .padding(horizontal = 32.dp)
                     .fillMaxWidth()
                     .onSizeChanged { size ->
                         barReserve = (size.height / barDensity.density).dp + 16.dp
-                    },
+                    }
+            ) {
+            glassScope.GlassBox(
+                modifier = Modifier.fillMaxWidth(),
                 blur = 0.95f,
                 scale = 0.12f,
                 centerDistortion = 0f,
@@ -336,6 +341,7 @@ fun LangKraftNav(onExit: () -> Unit) {
                         }
                     },
                 )
+            }
             }
         }
         }

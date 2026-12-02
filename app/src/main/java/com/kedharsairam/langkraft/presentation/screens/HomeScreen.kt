@@ -103,6 +103,7 @@ fun HomeScreen(
                 is HomeUiState.Ready -> {
                     val target = s.lastLang?.code ?: s.languages.firstOrNull()?.code
                     if (target != null) item(key = "situations") {
+                        Spacer(Modifier.height(Spacing.M))
                         LazyRow(Modifier.fillMaxWidth(),
                             contentPadding = PaddingValues(horizontal = Spacing.Screen),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
