@@ -1,7 +1,9 @@
 package com.kedharsairam.langkraft.presentation.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,11 +17,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -28,6 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kedharsairam.langkraft.R
 import com.kedharsairam.langkraft.domain.LanguageInfo
 import com.kedharsairam.langkraft.domain.SITUATIONS
+import com.kedharsairam.langkraft.domain.chunkRows
 import com.kedharsairam.langkraft.presentation.components.BrandMark
 import com.kedharsairam.langkraft.presentation.components.KSecondary
 import com.kedharsairam.langkraft.presentation.components.PlainSectionHeader
@@ -50,6 +57,12 @@ fun HomeScreen(
     vm: HomeViewModel = viewModel()
 ) {
     val C = LocalPalette.current
+    val fontScale = LocalDensity.current.fontScale
+    val columns = when {
+        LocalConfiguration.current.screenWidthDp >= 600 -> 3
+        fontScale >= 1.5f -> 1
+        else -> 2
+    }
     val state by vm.state.collectAsStateWithLifecycle()
     ReloadOnResume { vm.refresh() }
 
@@ -150,24 +163,52 @@ fun HomeScreen(
                     }
                     val committed = s.languages.filter { it.status == "committed" }.sortedBy { it.name }
                     val bench = s.languages.filter { it.status != "committed" }.sortedBy { it.name }
-                    itemsIndexed(committed, key = { _, info -> "ready-${info.code}" }) { i, info ->
-                        LanguageListRow(info, "", true,
-                            i < committed.lastIndex) { onLang(info.code, null, null) }
+                    itemsIndexed(chunkRows(committed, columns), key = { i, _ -> "ready-row-$i" }) { i, row ->
+                        Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                            row.forEach { info ->
+                                LanguageTile(info, true) { onLang(info.code, null, null) }
+                            }
+                        }
+                        if (i < chunkRows(committed, columns).lastIndex) Spacer(Modifier.height(Spacing.S))
                     }
                     if (bench.isNotEmpty()) {
                         item(key = "bench-head") {
                             Spacer(Modifier.height(Spacing.M))
                             Box(Modifier.padding(horizontal = Spacing.Screen)) { PlainSectionHeader("More languages", bench.size) }
                         }
-                        itemsIndexed(bench, key = { _, info -> "bench-${info.code}" }) { i, info ->
-                            LanguageListRow(info, "", false,
-                                i < bench.lastIndex) { onLang(info.code, null, null) }
+                        itemsIndexed(chunkRows(bench, columns), key = { i, _ -> "bench-row-$i" }) { i, row ->
+                            Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                                row.forEach { info ->
+                                    LanguageTile(info, false) { onLang(info.code, null, null) }
+                                }
+                            }
+                            if (i < chunkRows(bench, columns).lastIndex) Spacer(Modifier.height(Spacing.S))
                         }
                     }
                     item { Spacer(Modifier.height(Spacing.S)) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.LanguageTile(info: LanguageInfo, ready: Boolean, onClick: () -> Unit) {
+    val C = LocalPalette.current
+    Row(Modifier.weight(1f).heightIn(min = 64.dp)
+        .background(if (ready) C.Surface else Color.Transparent, RoundedCornerShape(Spacing.Radius))
+        .border(BorderStroke(Spacing.Border, if (ready) C.Border else C.Muted.copy(alpha = 0.55f)),
+            RoundedCornerShape(Spacing.Radius))
+        .kraftClick(onClick)
+        .padding(Spacing.S), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(flagFor(info.code)), contentDescription = null,
+            modifier = Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)),
+            contentScale = ContentScale.Crop)
+        Spacer(Modifier.width(Spacing.S))
+        Text(info.name, style = LgFootnote,
+            color = if (ready) C.Ink else C.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

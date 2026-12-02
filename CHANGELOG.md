@@ -3,6 +3,8 @@
 ## Unreleased — feature and visual pass from owner review
 
 - Home situation chips (Basics through Travel & emergency) jump into the current language.
+- Language catalogue is now a compact two-column tile grid (one column at 2x font scale), separate
+  from the detailed Continue and Recently used rows. Bench languages use outlined tiles.
 - Search: relevance ranking, language and situation filters, lesson/situation-name matching,
   and a "Compare languages" mode showing the same English phrase across languages.
 - `youSay` stress chunks are underlined/bold; phrase rows show source and checked date.
