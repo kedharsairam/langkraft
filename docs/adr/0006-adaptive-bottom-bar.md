@@ -18,3 +18,5 @@ that value via `contentPadding`/`bottomBarReserve()` instead of a hard-coded con
 ## Consequences
 The bar sits above the safe area on any device, and content clearance follows the real bar size.
 The old `Spacing.BarReserve*` constants are removed. Screenshot gates run at 1x and 2x font scale.
+The glass tint/darkness were raised slightly so list content behind the pill stays quiet, and top-bar
+titles may wrap to two lines at 2x instead of truncating.

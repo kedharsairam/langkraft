@@ -213,7 +213,7 @@ fun KTopBar(
             color = C.Ink,
             modifier = Modifier.weight(1f).padding(horizontal = Spacing.Xs)
                 .semantics { heading() },
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
+            maxLines = if (scale >= 1.5f) 2 else 1, overflow = TextOverflow.Ellipsis)
         if (actions != null) Row(content = actions)
     }
 }

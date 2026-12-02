@@ -314,8 +314,8 @@ fun LangKraftNav(onExit: () -> Unit) {
                 centerDistortion = 0f,
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(50.dp),
                 elevation = 8.dp,
-                tint = Color.White.copy(alpha = 0.28f),
-                darkness = 0.03f,
+                tint = Color.White.copy(alpha = 0.38f),
+                darkness = 0.12f,
                 warpEdges = 0.22f,
             ) {
                 LangBottomBar(

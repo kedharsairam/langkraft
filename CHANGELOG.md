@@ -13,6 +13,8 @@
 - Bottom bar now uses safe-drawing insets and a measured height instead of OEM-dependent
   navigation-bar padding; all screen reserves follow the measured value, not fixed dp constants.
 - Labelled rhythm/register rows in the language context card; reduced Home's trailing spacer.
+- 2x polish: top-bar titles wrap to two lines instead of truncating; glass pill is slightly more
+  opaque so content behind it stays quiet.
 
 ## 2.10.0 — 2026-12-02
 
