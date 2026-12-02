@@ -30,11 +30,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.kedharsairam.langkraft.domain.stressChunks
 import com.kedharsairam.langkraft.presentation.theme.*
 import com.kedharsairam.langkraft.presentation.theme.LocalPalette
 import compose.icons.TablerIcons
@@ -240,7 +245,16 @@ fun SignalRow(
         Text(english, style = LangTypography.titleMedium, color = C.Ink)
         Text(romanization, style = RomanizationStyle, color = C.Ink,
             modifier = Modifier.semantics { heading() })
-        Text(youSay.replace("-", "-\u200B"), style = YouSayStyle, color = C.Accent)
+        Text(buildAnnotatedString {
+            stressChunks(youSay).forEachIndexed { i, (chunk, stressed) ->
+                if (i > 0) append("-")
+                withStyle(SpanStyle(
+                    color = C.Accent,
+                    fontWeight = if (stressed) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                    textDecoration = if (stressed) TextDecoration.Underline else null
+                )) { append(chunk) }
+            }
+        }, style = YouSayStyle, color = C.Accent)
         if (tip.isNotBlank()) {
             Spacer(Modifier.height(Spacing.M))
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Accent))

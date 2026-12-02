@@ -14,5 +14,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object Privacy
 @Serializable data object NumbersLanguages
 
-@Serializable data class Language(val code: String, val lesson: Int? = null, val phrase: String? = null)
+@Serializable data class Language(val code: String, val lesson: Int? = null, val phrase: String? = null, val section: String? = null)
 @Serializable data class Numbers(val code: String)
+@Serializable data class Conversation(val code: String, val situation: String)

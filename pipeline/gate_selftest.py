@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "..", "app", "src", "main", "assets", "langkraft")
 sys.path.insert(0, HERE)
 import validate_content  # noqa: E402
+import source_crosscheck  # noqa: E402
 
 CODE = "spa"
 
@@ -94,7 +95,23 @@ def main():
         return 1
     print("PASS clean baseline: gate accepts the shipped language")
 
-    failures = 0
+    # Provenance cross-check must fail on an unlisted source.
+    src_failed = False
+    base = fresh_copy()
+    try:
+        shutil.copy(os.path.join(SOURCE, "..", "ATTRIBUTION.txt"), base)
+        edit_jsonl(base, lambda rows: rows[0].__setitem__(
+            "source", "Wikivoyage: Nonexistent phrasebook (CC BY-SA 4.0)"))
+        src_errors, _ = source_crosscheck.check(base)
+        if any("not listed in ATTRIBUTION.txt" in e for e in src_errors):
+            print("PASS unlisted Wikivoyage source: cross-check reports it")
+        else:
+            print("FAIL unlisted Wikivoyage source: cross-check stayed silent")
+            src_failed = True
+    finally:
+        shutil.rmtree(base)
+
+    failures = 1 if src_failed else 0
     for name, mutate, expected in CASES:
         base = fresh_copy()
         try:
@@ -107,7 +124,7 @@ def main():
                 failures += 1
         finally:
             shutil.rmtree(base)
-    print(f"Gate self-test: {len(CASES) - failures}/{len(CASES)} injected defects detected")
+    print(f"Gate self-test: {len(CASES) + 1 - failures}/{len(CASES) + 1} injected defects detected")
     return 1 if failures else 0
 
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kedharsairam.langkraft.R
 import com.kedharsairam.langkraft.domain.LanguageInfo
+import com.kedharsairam.langkraft.domain.SITUATIONS
 import com.kedharsairam.langkraft.presentation.components.BrandMark
 import com.kedharsairam.langkraft.presentation.components.KSecondary
 import com.kedharsairam.langkraft.presentation.components.PlainSectionHeader
@@ -42,7 +44,8 @@ import compose.icons.tablericons.ChevronRight
 /** Home: a compact hero, one emergency action, then a scannable list of languages. */
 @Composable
 fun HomeScreen(
-    onLang: (String) -> Unit,
+    onLang: (String, Int?, String?) -> Unit,
+    onSituation: (String, Int, String) -> Unit,
     onEmergency: () -> Unit,
     vm: HomeViewModel = viewModel()
 ) {
@@ -84,6 +87,7 @@ fun HomeScreen(
                 }
             }
             when (val s = state) {
+
                 HomeUiState.Loading -> item(key = "loading") {
                     Box(Modifier.fillMaxWidth().padding(Spacing.Xl), Alignment.Center) {
                         CircularProgressIndicator(color = C.Accent)
@@ -97,6 +101,23 @@ fun HomeScreen(
                     }
                 }
                 is HomeUiState.Ready -> {
+                    val target = s.lastLang?.code ?: s.languages.firstOrNull()?.code
+                    if (target != null) item(key = "situations") {
+                        LazyRow(Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(horizontal = Spacing.Screen),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                            items(SITUATIONS.size) { i ->
+                                val situation = SITUATIONS[i]
+                                Box(Modifier.heightIn(min = Spacing.MinTap)
+                                    .background(C.Surface, RoundedCornerShape(Spacing.Radius))
+                                    .kraftClick { onSituation(target, situation.lessonIds.first(), situation.name) }
+                                    .padding(horizontal = Spacing.M), Alignment.Center) {
+                                    Text(situation.name, style = LgFootnote, color = C.Accent, maxLines = 1)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(Spacing.S))
+                    }
                     val last = s.lastLang
                     if (last != null) {
                         item(key = "continue-head") {
@@ -104,9 +125,12 @@ fun HomeScreen(
                             Box(Modifier.padding(horizontal = Spacing.Screen)) { PlainSectionHeader("Continue", 1) }
                         }
                         item(key = "continue-row") {
-                            LanguageListRow(last,
-                                "${s.visitedCounts[last.code] ?: 0}/35 lessons opened",
-                                last.code in s.languages.map { it.code }) { onLang(last.code) }
+                            val pos = s.lastPosition
+                            val meta = if (pos != null)
+                                "Phrase ${pos.second + 1} · ${s.visitedCounts[last.code] ?: 0}/35 lessons opened"
+                            else "${s.visitedCounts[last.code] ?: 0}/35 lessons opened"
+                            LanguageListRow(last, meta,
+                                last.code in s.languages.map { it.code }) { onLang(last.code, pos?.first, null) }
                         }
                     }
                     if (s.recent.isNotEmpty()) {
@@ -116,7 +140,7 @@ fun HomeScreen(
                         }
                         itemsIndexed(s.recent, key = { _, info -> "recent-${info.code}" }) { i, info ->
                             LanguageListRow(info, "", true,
-                                i < s.recent.lastIndex) { onLang(info.code) }
+                                i < s.recent.lastIndex) { onLang(info.code, null, null) }
                         }
                     }
                     item(key = "all-head") {
@@ -127,7 +151,7 @@ fun HomeScreen(
                     val bench = s.languages.filter { it.status != "committed" }.sortedBy { it.name }
                     itemsIndexed(committed, key = { _, info -> "ready-${info.code}" }) { i, info ->
                         LanguageListRow(info, "", true,
-                            i < committed.lastIndex) { onLang(info.code) }
+                            i < committed.lastIndex) { onLang(info.code, null, null) }
                     }
                     if (bench.isNotEmpty()) {
                         item(key = "bench-head") {
@@ -136,7 +160,7 @@ fun HomeScreen(
                         }
                         itemsIndexed(bench, key = { _, info -> "bench-${info.code}" }) { i, info ->
                             LanguageListRow(info, "", false,
-                                i < bench.lastIndex) { onLang(info.code) }
+                                i < bench.lastIndex) { onLang(info.code, null, null) }
                         }
                     }
                     item { Spacer(Modifier.height(Spacing.Xl)) }

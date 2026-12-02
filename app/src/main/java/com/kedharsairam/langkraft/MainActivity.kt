@@ -45,6 +45,7 @@ import com.kedharsairam.langkraft.presentation.screens.EmergencyLanguagesScreen
 import com.kedharsairam.langkraft.presentation.screens.GuideScreen
 import com.kedharsairam.langkraft.presentation.screens.PrivacyScreen
 import com.kedharsairam.langkraft.presentation.screens.CreditsScreen
+import com.kedharsairam.langkraft.presentation.screens.ConversationScreen
 import com.kedharsairam.langkraft.presentation.screens.HardScreen
 import com.kedharsairam.langkraft.presentation.screens.HomeScreen
 import com.kedharsairam.langkraft.presentation.screens.LanguageScreen
@@ -184,7 +185,10 @@ fun LangKraftNav(onExit: () -> Unit) {
         ) {
             composable<Home> {
                 HomeScreen(
-                    onLang = { code -> nav.navigate(Language(code)) },
+                    onLang = { code, lesson, phrase -> nav.navigate(Language(code, lesson, phrase)) },
+                    onSituation = { code, lesson, section ->
+                        nav.navigate(Language(code, lesson, null, section))
+                    },
                     onEmergency = { nav.navigate(com.kedharsairam.langkraft.navigation.EmergencyLanguages) }
                 )
             }
@@ -211,11 +215,18 @@ fun LangKraftNav(onExit: () -> Unit) {
                     onHard = { nav.openTab(Hard) },
                     initialLesson = lesson,
                     initialPhraseId = phraseId,
+                    initialSection = args.section,
                     onOpenLesson = { theme -> nav.navigate(Language(code, theme)) },
                     onGuide = { nav.navigate(Guide) },
+                    onConversation = { langCode, situation -> nav.navigate(Conversation(langCode, situation)) },
                     briefingDismissed = code in briefingDismissed,
                     onBriefingDismiss = { briefingDismissed = briefingDismissed + code }
                 )
+            }
+            composable<Conversation> { entry ->
+                val args = entry.toRoute<Conversation>()
+                ConversationScreen(code = args.code, situation = args.situation,
+                    onBack = { nav.popBackStack() })
             }
             composable<NumbersLanguages> {
                 NumbersPickerScreen(

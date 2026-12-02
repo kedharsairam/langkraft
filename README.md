@@ -7,10 +7,11 @@ pronunciation guide, so you can say it without reading the language.
 
 ## What's in it
 
-- **Languages** — pick a language, then browse 35 lessons in seven travel situations.
+- **Languages** — pick a language, then browse 35 lessons in seven travel situations, or jump straight
+  into one from the Home situation chips or a conversation kit.
+- **Search** — relevance-ranked lookup with language/situation filters and cross-language comparison.
 - **Lesson** — one phrase at a time: the words, how to say them, and a short tip. Use ‹ › to move;
   star a phrase to save it.
-- **Search** — find a phrase across all languages and open it directly.
 - **Hard** — your starred phrases, grouped by language. No scores, streaks or grading.
 - **Numbers** — pick a language and read its numbers.
 - **Emergency** — eleven fixed crisis lines for every language, ready in one tap.

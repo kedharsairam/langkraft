@@ -9,6 +9,8 @@ import com.kedharsairam.langkraft.domain.DomainResult
 import com.kedharsairam.langkraft.domain.ErrorReason
 import com.kedharsairam.langkraft.domain.LanguageInfo
 import com.kedharsairam.langkraft.domain.Phrase
+import com.kedharsairam.langkraft.domain.matchingSituationThemes
+import com.kedharsairam.langkraft.domain.phraseScore
 import com.kedharsairam.langkraft.domain.orderRecent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +27,8 @@ sealed interface HomeUiState {
         val phraseCounts: Map<String, Int> = emptyMap(),
         val lastLang: LanguageInfo? = null,
         val visitedCounts: Map<String, Int> = emptyMap(),
-        val recent: List<LanguageInfo> = emptyList()
+        val recent: List<LanguageInfo> = emptyList(),
+        val lastPosition: Pair<Int, Int>? = null
     ) : HomeUiState
     data class Failed(val reason: ErrorReason) : HomeUiState
 }
@@ -57,11 +60,12 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             val phraseCounts = langs.associate { it.code to it.kitTotal }
             val lastCode = repo.lastLang().first()
             val lastLang = langs.firstOrNull { it.code == lastCode }
+            val lastPosition = if (lastCode != null) repo.lastPosition(lastCode).first() else null
             val visitedCounts = langs.associate { it.code to repo.visited(it.code).first().size }
             val recentCodes = orderRecent(repo.recentLangs().first(), lastCode, langs.map { it.code })
             val byCode = langs.associateBy { it.code }
             val recent = recentCodes.mapNotNull { byCode[it] }
-            _state.value = HomeUiState.Ready(langs, phraseCounts, lastLang, visitedCounts, recent)
+            _state.value = HomeUiState.Ready(langs, phraseCounts, lastLang, visitedCounts, recent, lastPosition)
         }
     }
 }
@@ -130,20 +134,43 @@ class HardViewModel(app: Application) : AndroidViewModel(app) {
 sealed interface SearchUiState {
     data object Idle : SearchUiState
     data object Loading : SearchUiState
-    data class Ready(val results: List<Phrase>, val truncated: Boolean = false, val starred: Set<String> = emptySet()) : SearchUiState
+    data class Ready(
+        val results: List<Phrase>,
+        val truncated: Boolean = false,
+        val starred: Set<String> = emptySet(),
+        val total: Int = results.size
+    ) : SearchUiState
     data class Failed(val reason: String) : SearchUiState
 }
 
 class SearchViewModel(app: Application) : AndroidViewModel(app) {
     private var _query: String = ""
+    private var languageFilter: String? = null
+    private var situationFilter: String? = null
+    private var compareMode: Boolean = false
+    private val _languages = MutableStateFlow<List<Pair<String, String>>>(emptyList())
+    val languages: StateFlow<List<Pair<String, String>>> = _languages.asStateFlow()
     private val store: ContentRepository = (app as com.kedharsairam.langkraft.LangKraftApp).content
     private val userRepo = UserStateRepository(app)
     private val _state = MutableStateFlow<SearchUiState>(SearchUiState.Idle)
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
     private var searchJob: kotlinx.coroutines.Job? = null
 
-    fun search(q: String) {
+    init {
+        viewModelScope.launch {
+            val catalog = when (val r = store.catalog()) {
+                is DomainResult.Success -> r.data
+                is DomainResult.Error -> emptyList()
+            }
+            _languages.value = catalog.map { it.code to it.name }
+        }
+    }
+
+    fun search(q: String, language: String? = null, situation: String? = null, compare: Boolean = false) {
         _query = q
+        languageFilter = language
+        situationFilter = situation
+        compareMode = compare
         searchJob?.cancel()                       // newest query wins
         searchJob = viewModelScope.launch {
             if (q.isBlank()) { _state.value = SearchUiState.Idle; return@launch }
@@ -154,22 +181,36 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
                 is DomainResult.Success -> r.data
                 is DomainResult.Error -> { _state.value = SearchUiState.Failed("Could not load catalogue"); return@launch }
             }
-            val hits = mutableListOf<Phrase>()
-            var more = false
+            val situationThemes = matchingSituationThemes(situationFilter?.let { "$it " }?.plus(q) ?: q)
+            val scored = mutableListOf<Pair<Int, Phrase>>()
+            var total = 0
             for (info in catalog) {
+                if (languageFilter != null && info.code != languageFilter) continue
                 val phrases = when (val r = store.phrases(info.code)) {
                     is DomainResult.Success -> r.data
                     is DomainResult.Error -> { _state.value = SearchUiState.Failed("Could not load ${info.name}"); return@launch }
                 }
                 for (p in phrases) {
-                    if (p.english.contains(q, true) || p.romanization.contains(q, true) || p.youSay.contains(q, true)) {
-                        if (hits.size < 60) hits += p else { more = true; break }
+                    val score = phraseScore(p.english, p.romanization, p.youSay, p.anchor ?: "",
+                        p.theme, q, situationThemes)
+                    if (score > 0) {
+                        total++
+                        if (scored.size < 60) scored += score to p
                     }
                 }
             }
+            val hits = if (compareMode) {
+                scored.map { it.second }.filter { it.english.equals(q, ignoreCase = true) }
+                    .groupBy { it.lang }.values.mapNotNull { it.first() }
+                    .sortedWith(compareBy<Phrase> { catalog.indexOfFirst { info -> info.code == it.lang } }
+                        .thenBy { it.id })
+            } else {
+                scored.sortedWith(compareByDescending<Pair<Int, Phrase>> { it.first }
+                    .thenBy { it.second.lang }.thenBy { it.second.id }).map { it.second }
+            }
             val starredMap = userRepo.starredMap(catalog.map { it.code }).first()
             val starred = starredMap.values.flatten().toSet()
-            _state.value = SearchUiState.Ready(hits, more, starred)
+            _state.value = SearchUiState.Ready(hits, total > 60, starred, total)
         }
     }
 
@@ -186,5 +227,11 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun clear() { searchJob?.cancel(); _state.value = SearchUiState.Idle }
+    fun clear() {
+        searchJob?.cancel()
+        languageFilter = null
+        situationFilter = null
+        compareMode = false
+        _state.value = SearchUiState.Idle
+    }
 }

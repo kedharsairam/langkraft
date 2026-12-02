@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kedharsairam.langkraft.domain.Phrase
+import com.kedharsairam.langkraft.domain.SITUATIONS
 import com.kedharsairam.langkraft.presentation.components.*
 import com.kedharsairam.langkraft.presentation.theme.*
 import com.kedharsairam.langkraft.presentation.theme.LocalPalette
@@ -49,11 +51,16 @@ fun SearchScreen(
     val C = LocalPalette.current
     val state by vm.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
+    var langFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var situationFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var compare by rememberSaveable { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
+    val languages by vm.languages.collectAsStateWithLifecycle()
+    fun runSearch(q: String) = vm.search(q, langFilter, situationFilter, compare)
     // rememberSaveable keeps the text through process death but not the results. Restore them.
     LaunchedEffect(Unit) {
         if (query.isNotBlank() && vm.state.value is com.kedharsairam.langkraft.presentation.viewmodels.SearchUiState.Idle) {
-            vm.search(query)
+            runSearch(query)
         }
     }
     val focusRequester = remember { FocusRequester() }
@@ -89,7 +96,7 @@ fun SearchScreen(
             Box(Modifier.weight(1f)) {
                 androidx.compose.foundation.text.BasicTextField(
                     value = query,
-                    onValueChange = { query = it; vm.search(it) },
+                    onValueChange = { query = it; runSearch(it) },
                     singleLine = true,
                     textStyle = LgBody.copy(color = C.Ink),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -107,11 +114,49 @@ fun SearchScreen(
             if (query.isNotEmpty()) {
                 Box(Modifier.size(Spacing.MinTap).kraftClick({
                     query = ""
+                    langFilter = null
+                    situationFilter = null
+                    compare = false
                     vm.clear()
                     focusRequester.requestFocus()
                 }), Alignment.Center) {
                     Icon(TablerIcons.CloseIcon, contentDescription = "Clear search",
                         tint = C.Muted, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(Spacing.S))
+        LazyRow(Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = Spacing.Screen),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            item {
+                FilterChip("All languages", langFilter == null) {
+                    langFilter = null; runSearch(query)
+                }
+            }
+            items(languages.size) { i ->
+                val (code, name) = languages[i]
+                FilterChip(name, langFilter == code) {
+                    langFilter = code; runSearch(query)
+                }
+            }
+        }
+        Spacer(Modifier.height(Spacing.S))
+        LazyRow(Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = Spacing.Screen),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            item {
+                FilterChip("All situations", situationFilter == null) {
+                    situationFilter = null; runSearch(query)
+                }
+            }
+            item { FilterChip("Compare languages", compare) {
+                compare = !compare; runSearch(query)
+            } }
+            items(SITUATIONS.size) { i ->
+                val name = SITUATIONS[i].name
+                FilterChip(name, situationFilter == name) {
+                    situationFilter = name; runSearch(query)
                 }
             }
         }
@@ -140,7 +185,13 @@ fun SearchScreen(
                             Text("Check the spelling, try fewer words, or browse by situation instead.",
                                 style = LgBody, color = C.Muted)
                             Spacer(Modifier.height(Spacing.M))
-                            KSecondary("Clear search", { query = ""; vm.clear() })
+                            KSecondary("Clear search", {
+                                query = ""
+                                langFilter = null
+                                situationFilter = null
+                                compare = false
+                                vm.clear()
+                            })
                         }
                     }
                     else LazyColumn(
@@ -164,11 +215,11 @@ fun SearchScreen(
                         }
                         item {
                             Spacer(Modifier.height(Spacing.S))
-                            Text("${s.results.size} results", style = LgFootnote, color = C.Muted)
+                            Text("${s.total} result${if (s.total == 1) "" else "s"}", style = LgFootnote, color = C.Muted)
                         }
                         if (s.truncated) item {
                             Spacer(Modifier.height(Spacing.Xs))
-                            Text("Showing first 60 results — narrow your search.",
+                            Text("Showing first 60 of ${s.total} results — narrow your search.",
                                 style = LgFootnote, color = C.Muted)
                         }
                     }
@@ -195,5 +246,17 @@ private fun ResultRow(
             Spacer(Modifier.width(Spacing.Xs))
             StarToggle(isStarred = starred, onClick = onStar)
         }
+    }
+}
+
+@Composable
+private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val C = LocalPalette.current
+    Box(Modifier.heightIn(min = Spacing.MinTap)
+        .background(if (selected) C.Accent else C.Surface, RoundedCornerShape(Spacing.Radius))
+        .kraftClick(onClick)
+        .padding(horizontal = Spacing.M), Alignment.Center) {
+        Text(label, style = LgFootnote,
+            color = if (selected) C.Ground else C.Ink, maxLines = 1)
     }
 }

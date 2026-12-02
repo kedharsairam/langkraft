@@ -12,6 +12,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kedharsairam.langkraft.domain.Phrase
+import com.kedharsairam.langkraft.domain.SITUATIONS
+import com.kedharsairam.langkraft.domain.sourceLabel
 import com.kedharsairam.langkraft.domain.SoundCheck
 import com.kedharsairam.langkraft.presentation.components.*
 import com.kedharsairam.langkraft.presentation.theme.*
@@ -56,17 +60,15 @@ import compose.icons.tablericons.ChevronRight
 private fun title(phrases: List<Phrase>, theme: Int) =
     phrases.firstOrNull { it.theme == theme }?.anchor?.substringAfter(": ")?.takeIf { it.isNotBlank() } ?: "Lesson $theme"
 
-/** Traveller-situation sections over the 35 lesson numbers, with one icon each. */
-private data class Section(val name: String, val subtitle: String, val icon: ImageVector, val ids: Set<Int>)
-private val SECTIONS = listOf(
-    Section("Basics", "Hello, Please, Thank you…", TablerIcons.World, setOf(1, 2, 118)),
-    Section("Numbers & time", "Numbers, Dates, Time…", TablerIcons.Calculator, setOf(8, 9, 10, 11, 12, 82, 84)),
-    Section("Food & drink", "Food, Drinks, At a Restaurant…", TablerIcons.ToolsKitchen2, setOf(52, 70, 71, 74, 75, 76)),
-    Section("Shopping & money", "Prices, Payment, Bargaining…", TablerIcons.ShoppingCart, setOf(56, 57, 58)),
-    Section("Getting around", "Transport, Directions…", TablerIcons.Plane, setOf(78, 79, 81)),
-    Section("Health", "Medicine, Help, Symptoms…", TablerIcons.MedicalCross, setOf(89, 90, 91, 92)),
-    Section("Travel & emergency", "Safety, Emergencies…", TablerIcons.Briefcase, setOf(93, 94, 96, 97, 98, 99, 100, 123, 125))
-)
+private fun situationIcon(name: String): ImageVector = when (name) {
+    "Basics" -> TablerIcons.World
+    "Numbers & time" -> TablerIcons.Calculator
+    "Food & drink" -> TablerIcons.ToolsKitchen2
+    "Shopping & money" -> TablerIcons.ShoppingCart
+    "Getting around" -> TablerIcons.Plane
+    "Health" -> TablerIcons.MedicalCross
+    else -> TablerIcons.Briefcase
+}
 
 /** Language root: grouped lessons, an animated disclosure, and a dismissible briefing sheet. */
 @Composable
@@ -76,6 +78,8 @@ fun LanguageScreen(
     initialLesson: Int? = null, initialPhraseId: String? = null,
     onOpenLesson: (Int) -> Unit = {},
     onGuide: () -> Unit = {},
+    onConversation: (String, String) -> Unit = { _, _ -> },
+    initialSection: String? = null,
     briefingDismissed: Boolean = false,
     onBriefingDismiss: () -> Unit = {},
     vm: LanguageViewModel = viewModel()
@@ -108,7 +112,8 @@ fun LanguageScreen(
             val briefingSound = s.sound?.takeIf { replay || (!briefingDismissed && !s.soundAcked) }
             val briefing = briefingSound != null
             val openLesson = initialLesson
-            var expandedSection by rememberSaveable(code) { mutableStateOf<String?>(null) }
+            var expandedSection by rememberSaveable(code) { mutableStateOf(initialSection) }
+            LaunchedEffect(initialSection) { if (initialSection != null) expandedSection = initialSection }
             var jumped by rememberSaveable(code) { mutableStateOf(false) }
             var showToLocal by rememberSaveable(code) { mutableStateOf(false) }
 
@@ -168,15 +173,44 @@ fun LanguageScreen(
                     val lessonVisible = if (openLesson != null) s.phrases.filter { it.theme == openLesson } else emptyList()
                     val lessonPos = if (lessonVisible.isNotEmpty()) s.index.coerceIn(0, lessonVisible.size - 1) else 0
 
+                    if (openLesson == null) {
+                        s.sound?.let { sound ->
+                            Column(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.S)) {
+                                KLabel("LANGUAGE CONTEXT", color = C.Accent)
+                                Spacer(Modifier.height(Spacing.Xs))
+                                Text(sound.rhythm, style = LgFootnote, color = C.Ink)
+                                Text(sound.registerFirst, style = LgFootnote, color = C.Muted)
+                            }
+                            Spacer(Modifier.height(Spacing.S))
+                            KActionButton("Review sound check", { replay = true },
+                                Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen))
+                            Spacer(Modifier.height(Spacing.S))
+                            LazyRow(Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = Spacing.Screen),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                                items(SITUATIONS.size) { i ->
+                                    val name = SITUATIONS[i].name
+                                    Box(Modifier.heightIn(min = Spacing.MinTap)
+                                        .background(C.Surface, RoundedCornerShape(Spacing.Radius))
+                                        .kraftClick { onConversation(code, name) }
+                                        .padding(horizontal = Spacing.M), Alignment.Center) {
+                                        Text(name, style = LgFootnote, color = C.Accent, maxLines = 1)
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(Spacing.S))
+                        }
+                    }
+
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.S),
                         contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
                         if (openLesson == null) {
-                            SECTIONS.forEach { section ->
-                                val lessons = themes.filter { it in section.ids }
+                            SITUATIONS.forEach { section ->
+                                val lessons = themes.filter { it in section.lessonIds }
                                 if (lessons.isNotEmpty()) {
                                     val expanded = expandedSection == section.name
                                     item(key = "s-${section.name}") {
-                                        SectionCard(section.name, section.subtitle, section.icon,
+                                        SectionCard(section.name, section.subtitle, situationIcon(section.name),
                                             lessons.size, expanded) {
                                             expandedSection = if (expanded) null else section.name
                                         }
@@ -231,8 +265,11 @@ fun LanguageScreen(
                                                 .kraftClick { showToLocal = false },
                                                 verticalArrangement = Arrangement.Center,
                                                 horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Text(s.name.ifBlank { code.uppercase() },
+                                                    style = LgTitle2, color = C.Ink, textAlign = TextAlign.Center)
+                                                Spacer(Modifier.height(Spacing.M))
                                                 Text(p.youSay.replace("-", "-\u200B"),
-                                                    style = LgRomanization.copy(fontSize = 52.sp),
+                                                    style = LgRomanization.copy(fontSize = 60.sp),
                                                     color = C.Accent, textAlign = TextAlign.Center)
                                                 Spacer(Modifier.height(Spacing.M))
                                                 Text("Tap to return", style = LgFootnote, color = C.Muted)
@@ -245,7 +282,7 @@ fun LanguageScreen(
                                                     youSay = p.youSay,
                                                     tip = p.soundTip,
                                                     note = if (p.note.isNotBlank() && !p.note.equals(p.anchor?.substringAfter(": "), true)) p.note else "",
-                                                    meta = ""
+                                                    meta = "${sourceLabel(p.source)} · ${p.checked}"
                                                 )
                                             }
                                         }

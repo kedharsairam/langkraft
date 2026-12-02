@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — feature pass from owner review
+
+- Home situation chips (Basics through Travel & emergency) jump into the current language.
+- Search: relevance ranking, language and situation filters, lesson/situation-name matching,
+  and a "Compare languages" mode showing the same English phrase across languages.
+- `youSay` stress chunks are underlined/bold; phrase rows show source and checked date.
+- Continue resumes the exact saved phrase; "Show to a local" shows the language name and larger text.
+- Language index shows a context card, labelled sound-check replay and conversation-kit chips.
+- Conversation kits: read-only sequences built from existing phrases in a situation.
+- Build-time provenance cross-check against ATTRIBUTION.txt; screenshot gates at 1x and 2x.
+
 ## 2.10.0 — 2026-12-02
 
 - Restored LangKraft's approved visual identity after owner feedback: navy palette, serif reading

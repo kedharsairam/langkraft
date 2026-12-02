@@ -55,6 +55,17 @@ class UserStateRepository(private val context: Context) : UpdateCacheStore {
     fun position(lang: String, theme: Int): Flow<Int> =
         context.userDataStore.data.map { it[Key.pos(lang, theme)]?.toIntOrNull() ?: 0 }
 
+    /** Highest saved lesson/position for a language, used by Home's Continue row. */
+    fun lastPosition(lang: String): Flow<Pair<Int, Int>?> =
+        context.userDataStore.data.map { prefs ->
+            prefs.asMap().entries.mapNotNull { (key, value) ->
+                if (!key.name.startsWith("pos_${lang}_t")) return@mapNotNull null
+                val lesson = key.name.removePrefix("pos_${lang}_t").toIntOrNull() ?: return@mapNotNull null
+                val index = (value as? String)?.toIntOrNull() ?: return@mapNotNull null
+                lesson to index
+            }.maxByOrNull { it.first }
+        }
+
     suspend fun savePosition(lang: String, theme: Int, index: Int) {
         editPrefs { it[Key.pos(lang, theme)] = index.toString() }
     }

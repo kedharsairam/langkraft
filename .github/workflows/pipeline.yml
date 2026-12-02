@@ -41,6 +41,8 @@ jobs:
           PY
       - name: Content gate self-test (negative cases)
         run: python3 pipeline/gate_selftest.py
+      - name: Provenance cross-check
+        run: python3 pipeline/source_crosscheck.py
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
       - name: Instrumented smoke tests (API 35 emulator)
@@ -50,7 +52,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
+          script: |
+            adb shell settings put system font_scale 1.0
+            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kedharsairam.langkraft.ScreenshotTest --stacktrace
+            adb shell settings put system font_scale 2.0
+            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kedharsairam.langkraft.ScreenshotTest --stacktrace
+            adb shell settings put system font_scale 1.0
+            ./gradlew connectedDebugAndroidTest --stacktrace
       - name: Build debug + release
         run: ./gradlew assembleDebug assembleRelease --stacktrace
       - name: Permission gate (only INTERNET allowed)
