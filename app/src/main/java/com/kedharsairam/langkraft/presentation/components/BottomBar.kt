@@ -77,11 +77,7 @@ fun LangBottomBar(
     // Direct port of WallKraft's GlassTabBar structure.
     Row(
         modifier.fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.22f), CircleShape)
-            .background(Color.White.copy(alpha = 0.22f), CircleShape)
-            .background(Color(0xFF3A3A3C).copy(alpha = 0.45f), CircleShape)
-            .background(Color(0xFF2C2C2E).copy(alpha = 0.15f), CircleShape)
-            .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape)
+            .background(Color.Black.copy(alpha = 0.16f), CircleShape)
             .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,

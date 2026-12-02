@@ -28,3 +28,8 @@ Hard detail 43dp, sound-check 25dp.
 ## Keyboard behaviour
 While the IME is visible the floating bar is hidden and `LocalBottomBarReserve` becomes zero; screen
 content uses `imePadding()`. This stops the bar and fixed buttons from riding up with the keyboard.
+
+## Edge treatment
+The glass engine supplies the pill's outline and tint. `LangBottomBar` previously added its own
+white border plus four stacked backgrounds, producing a visible double edge and a flat fill. Those
+layers were removed; a single subtle dark fill remains for label contrast.
