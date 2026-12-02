@@ -12,7 +12,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.verticalScroll
@@ -44,8 +43,6 @@ import com.kedharsairam.langkraft.presentation.theme.LocalPalette
 import com.kedharsairam.langkraft.presentation.viewmodels.LanguageUiState
 import com.kedharsairam.langkraft.presentation.viewmodels.LanguageViewModel
 import compose.icons.TablerIcons
-import compose.icons.tablericons.Search
-import compose.icons.tablericons.Star as TablerStar
 import compose.icons.tablericons.WaveSine
 import compose.icons.tablericons.AlertTriangle
 import compose.icons.tablericons.World
