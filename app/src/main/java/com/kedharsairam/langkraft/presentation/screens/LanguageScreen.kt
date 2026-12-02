@@ -152,12 +152,6 @@ fun LanguageScreen(
                                 Box(Modifier.size(Spacing.MinTap).kraftClick({ replay = true }), Alignment.Center) {
                                     Icon(TablerIcons.WaveSine, "Sound check", Modifier.size(22.dp), C.Ink)
                                 }
-                                Box(Modifier.size(Spacing.MinTap).kraftClick(onSearch), Alignment.Center) {
-                                    Icon(TablerIcons.Search, "Search", Modifier.size(22.dp), C.Ink)
-                                }
-                                Box(Modifier.size(Spacing.MinTap).kraftClick(onHard), Alignment.Center) {
-                                    Icon(TablerIcons.TablerStar, "Hard", Modifier.size(22.dp), C.Ink)
-                                }
                             }
                         } else {
                             {
@@ -175,33 +169,12 @@ fun LanguageScreen(
 
                     if (openLesson == null) {
                         s.sound?.let { sound ->
-                            Column(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.S)) {
-                                KLabel("RHYTHM", color = C.Accent)
-                                Spacer(Modifier.height(Spacing.Xs))
-                                Text(sound.rhythm, style = LgFootnote, color = C.Ink)
-                                Spacer(Modifier.height(Spacing.S))
-                                KLabel("POLITE REGISTER", color = C.Accent)
-                                Spacer(Modifier.height(Spacing.Xs))
-                                Text(sound.registerFirst, style = LgFootnote, color = C.Ink)
-                            }
-                            Spacer(Modifier.height(Spacing.S))
-                            KActionButton("Review sound check", { replay = true },
-                                Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen))
-                            Spacer(Modifier.height(Spacing.S))
-                            LazyRow(Modifier.fillMaxWidth(),
-                                contentPadding = PaddingValues(horizontal = Spacing.Screen),
-                                horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
-                                items(SITUATIONS.size) { i ->
-                                    val name = SITUATIONS[i].name
-                                    Box(Modifier.heightIn(min = Spacing.MinTap)
-                                        .background(C.Surface, RoundedCornerShape(Spacing.Radius))
-                                        .kraftClick { onConversation(code, name) }
-                                        .padding(horizontal = Spacing.M), Alignment.Center) {
-                                        Text(name, style = LgFootnote, color = C.Accent, maxLines = 1)
-                                    }
-                                }
-                            }
-                            Spacer(Modifier.height(Spacing.S))
+                            val rhythm = sound.rhythm.substringBefore(',').trim()
+                            val register = sound.registerFirst.substringBefore(',').trim()
+                            Text("$rhythm · $register", style = LgFootnote, color = C.Muted,
+                                maxLines = 1,
+                                modifier = Modifier.fillMaxWidth().kraftClick { replay = true })
+                            Spacer(Modifier.height(Spacing.M))
                         }
                     }
 
@@ -214,7 +187,8 @@ fun LanguageScreen(
                                     val expanded = expandedSection == section.name
                                     item(key = "s-${section.name}") {
                                         SectionCard(section.name, section.subtitle, situationIcon(section.name),
-                                            lessons.size, expanded) {
+                                            lessons.size, expanded,
+                                            onConversation = { onConversation(code, section.name) }) {
                                             expandedSection = if (expanded) null else section.name
                                         }
                                     }
@@ -342,7 +316,7 @@ private fun BriefingScreen(
         }
         Column(Modifier.fillMaxWidth()
             .padding(horizontal = Spacing.Screen, vertical = Spacing.S)
-            .bottomBarReserve()) {
+            .bottomBarReserve(Spacing.S)) {
             KPrimary("Acknowledge", onAck)
         }
     }
@@ -370,27 +344,35 @@ private fun BriefBlock(label: String, body: String, icon: ImageVector?) {
 
 @Composable
 private fun SectionCard(name: String, subtitle: String, icon: ImageVector,
-                        count: Int, expanded: Boolean, onClick: () -> Unit) {
+                        count: Int, expanded: Boolean, onConversation: () -> Unit,
+                        onClick: () -> Unit) {
     val C = LocalPalette.current
     val rotation by animateFloatAsState(if (expanded) 90f else 0f,
         animationSpec = lgTween(LgMotion.DISCLOSURE), label = "disclosure")
-    Row(Modifier.fillMaxWidth().heightIn(min = Spacing.MinTap).kraftPanel().kraftClick(onClick)
-        .padding(Spacing.S), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(Spacing.MinTap).background(C.SurfaceAlt,
-            androidx.compose.foundation.shape.RoundedCornerShape(Spacing.Radius)), Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = C.Accent, modifier = Modifier.size(22.dp))
-        }
-        Spacer(Modifier.width(Spacing.S))
-        Column(Modifier.weight(1f)) {
+    Column(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.S)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = Spacing.MinTap).kraftClick(onClick),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(Spacing.MinTap).background(C.SurfaceAlt,
+                androidx.compose.foundation.shape.RoundedCornerShape(Spacing.Radius)), Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = C.Accent, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(Spacing.S))
+            Column(Modifier.weight(1f)) {
                 Text(name.replaceFirstChar { it.uppercase() },
-                style = LgCallout.copy(fontWeight = FontWeight.SemiBold),
-                color = C.Ink, maxLines = 1)
-            Text(subtitle, style = LgFootnote, color = C.Muted, maxLines = 2)
+                    style = LgCallout.copy(fontWeight = FontWeight.SemiBold),
+                    color = C.Ink, maxLines = 1)
+                Text(subtitle, style = LgFootnote, color = C.Muted, maxLines = 2)
+            }
+            Text("$count", style = LgFootnote, color = C.Accent)
+            Spacer(Modifier.width(Spacing.S))
+            Icon(TablerIcons.ChevronRight, contentDescription = if (expanded) "Collapse" else "Expand",
+                tint = C.Muted,
+                modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = rotation })
         }
-        Text("$count", style = LgFootnote, color = C.Accent)
-        Spacer(Modifier.width(Spacing.S))
-        Icon(TablerIcons.ChevronRight, contentDescription = if (expanded) "Collapse" else "Expand",
-            tint = C.Muted,
-            modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = rotation })
+        if (expanded) {
+            Spacer(Modifier.height(Spacing.Xs))
+            Text("Conversation kit →", style = LgFootnote, color = C.Accent,
+                modifier = Modifier.heightIn(min = Spacing.MinTap).kraftClick(onConversation))
+        }
     }
 }

@@ -24,3 +24,7 @@ The old `Spacing.BarReserve*` constants are removed. Screenshot gates run at 1x 
 The glass tint/darkness were raised slightly so list content behind the pill stays quiet, and top-bar
 titles may wrap to two lines at 2x instead of truncating. Measured on RMX3998: 47dp side margins, 25dp bottom gap; clearance: Home 39dp, phrase stepper 46dp,
 Hard detail 43dp, sound-check 25dp.
+
+## Keyboard behaviour
+While the IME is visible the floating bar is hidden and `LocalBottomBarReserve` becomes zero; screen
+content uses `imePadding()`. This stops the bar and fixed buttons from riding up with the keyboard.

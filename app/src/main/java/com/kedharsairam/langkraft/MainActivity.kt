@@ -136,6 +136,8 @@ fun LangKraftNav(onExit: () -> Unit) {
     val barDensity = androidx.compose.ui.platform.LocalDensity.current
     var barReserve by remember { mutableStateOf(112.dp) }
     val insetPadding = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)
+    val keyboardVisible = WindowInsets.ime.getBottom(barDensity) > 0
+    val effectiveReserve = if (keyboardVisible) 0.dp else barReserve
 
     val dest = backStack?.destination
     val activeTab = when (dest?.route) {
@@ -149,13 +151,14 @@ fun LangKraftNav(onExit: () -> Unit) {
         else -> LangTab.LANGUAGES
     }
 
-    androidx.compose.runtime.CompositionLocalProvider(LocalBottomBarReserve provides barReserve) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalBottomBarReserve provides effectiveReserve) {
     GlassContainer(
         modifier = Modifier.fillMaxSize(),
         content = {
     androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = Modifier.fillMaxSize()
             .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Top))
+            .imePadding()
     ) {
     val wide = maxWidth >= 600.dp
     Row(modifier = Modifier.fillMaxSize()) {
@@ -301,7 +304,7 @@ fun LangKraftNav(onExit: () -> Unit) {
         },
         glassContent = {
         val glassScope = this
-        if (!wideNav) {
+        if (!wideNav && !keyboardVisible) {
             Box(
                 Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
                     .onSizeChanged { size ->

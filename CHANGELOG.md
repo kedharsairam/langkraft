@@ -15,6 +15,12 @@
 - Labelled rhythm/register rows in the language context card; reduced Home's trailing spacer.
 - 2x polish: top-bar titles wrap to two lines instead of truncating; glass pill is slightly more
   opaque so content behind it stays quiet.
+- Keyboard: the floating bar hides and its reserve drops to zero while the IME is visible; content
+  uses `imePadding` so nothing jumps under the keyboard.
+- Language index: Search/Hard top-bar duplicates removed; rhythm/register collapsed to one line;
+  conversation kits moved into their expanded sections so categories dominate the screen.
+- Sound-check Acknowledge restored as the gold primary button; no surrounding panel.
+- CI repository mirror added to avoid Maven Central 429 failures.
 
 ## 2.10.0 — 2026-12-02
 
