@@ -2,7 +2,6 @@ package com.kedharsairam.langkraft
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.kedharsairam.langkraft.domain.DomainResult
 import com.kedharsairam.langkraft.presentation.viewmodels.EmergencyViewModel
 import com.kedharsairam.langkraft.presentation.viewmodels.NumbersUiState
 import com.kedharsairam.langkraft.presentation.viewmodels.NumbersViewModel
