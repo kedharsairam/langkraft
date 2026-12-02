@@ -1,0 +1,20 @@
+# ADR 0006 — Adaptive bottom bar and measured content reserve
+
+Date: 2026-12-02. Status: accepted.
+
+## Context
+The floating bar was positioned with `navigationBarsPadding()`. OEMs report different bottom insets
+for gesture and button navigation: the Pixel reserved a large inset while the Realme reported zero,
+so the bar sat flush against the Realme's bottom edge but floated above the gesture area on Pixel.
+Separately, screens reserved hard-coded dp constants (104/132/128/120dp). Those values only held for
+one density and aspect ratio and produced excessive or insufficient gaps on other devices.
+
+## Decision
+Anchor the bar with `WindowInsets.safeDrawing` bottom insets plus a small fixed gap. Measure the
+rendered bar (including insets and padding) with `onSizeChanged`, and publish the measured height plus
+a breathing gap through `LocalBottomBarReserve`. Every scrollable screen and fixed action row uses
+that value via `contentPadding`/`bottomBarReserve()` instead of a hard-coded constant.
+
+## Consequences
+The bar sits above the safe area on any device, and content clearance follows the real bar size.
+The old `Spacing.BarReserve*` constants are removed. Screenshot gates run at 1x and 2x font scale.

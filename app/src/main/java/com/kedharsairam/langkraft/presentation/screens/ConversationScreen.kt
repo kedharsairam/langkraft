@@ -1,5 +1,8 @@
 package com.kedharsairam.langkraft.presentation.screens
 
+import com.kedharsairam.langkraft.presentation.theme.LocalBottomBarReserve
+import com.kedharsairam.langkraft.presentation.theme.bottomBarReserve
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -63,7 +66,7 @@ fun ConversationScreen(
                     } else {
                         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                             .padding(horizontal = Spacing.Screen)
-                            .padding(bottom = Spacing.BarReserve)) {
+                            .bottomBarReserve()) {
                             Text("${safe + 1} / ${steps.size}",
                                 style = com.kedharsairam.langkraft.presentation.theme.LgFootnote, color = C.Accent)
                             Spacer(Modifier.height(Spacing.M))
@@ -82,7 +85,7 @@ fun ConversationScreen(
                     { if (safe > 0) index = safe - 1 },
                     { if (safe < steps.lastIndex) index = safe + 1 },
                     Modifier.padding(horizontal = Spacing.Screen))
-                Spacer(Modifier.height(Spacing.BarReserveLesson))
+                Spacer(Modifier.height(LocalBottomBarReserve.current))
             }
         }
     }

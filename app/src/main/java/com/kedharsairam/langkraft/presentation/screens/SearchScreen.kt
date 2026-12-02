@@ -197,7 +197,7 @@ fun SearchScreen(
                     else LazyColumn(
                         Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(Spacing.S),
-                        contentPadding = PaddingValues(bottom = Spacing.BarReserveDense)
+                        contentPadding = PaddingValues(bottom = LocalBottomBarReserve.current)
                     ) {
                         s.results.groupBy { it.lang }.forEach { (lang, list) ->
                             item(key = "h-$lang") {

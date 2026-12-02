@@ -1,5 +1,7 @@
 package com.kedharsairam.langkraft.presentation.screens
 
+import com.kedharsairam.langkraft.presentation.theme.bottomBarReserve
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -44,7 +46,7 @@ fun CreditsScreen(onBack: () -> Unit) {
         } else {
             Text(text, style = LgBody, color = C.Muted,
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.Screen, vertical = Spacing.M).padding(bottom = Spacing.BarReserve))
+                    .padding(horizontal = Spacing.Screen, vertical = Spacing.M).bottomBarReserve())
         }
     }
 }

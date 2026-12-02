@@ -55,7 +55,7 @@ fun HomeScreen(
 
     Column(Modifier.fillMaxSize().background(C.Ground)) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("homeList"),
-            contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
+            contentPadding = PaddingValues(bottom = LocalBottomBarReserve.current)) {
             item(key = "hero") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.Screen,
                     vertical = Spacing.S), verticalAlignment = Alignment.CenterVertically) {
@@ -163,7 +163,7 @@ fun HomeScreen(
                                 i < bench.lastIndex) { onLang(info.code, null, null) }
                         }
                     }
-                    item { Spacer(Modifier.height(Spacing.Xl)) }
+                    item { Spacer(Modifier.height(Spacing.S)) }
                 }
             }
         }

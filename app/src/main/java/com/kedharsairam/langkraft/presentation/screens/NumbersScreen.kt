@@ -58,7 +58,7 @@ fun NumbersScreen(code: String, onBack: () -> Unit, vm: NumbersViewModel = viewM
                         Text("No numbers available.", style = LgBody, color = C.Muted)
                     }
                 } else {
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = LocalBottomBarReserve.current)) {
                     groups.forEachIndexed { index, (title, entries) ->
                         if (entries.isNotEmpty()) {
                             item(key = "gap-$title") {

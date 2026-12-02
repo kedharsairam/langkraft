@@ -10,8 +10,8 @@ presentation/screens  →  presentation/viewmodels  →  domain  →  data
  presentation/components   presentation/theme
 ```
 
-- **screens** own composition and navigation callbacks only. Every scrollable screen reserves
-  `Spacing.BarReserve` so its last row clears the floating bar.
+- **screens** own composition and navigation callbacks only. Every scrollable screen and fixed action
+  row reserves `LocalBottomBarReserve`, the measured height of the floating bar plus a gap.
 - **viewmodels** are `AndroidViewModel`s holding a `StateFlow` of an explicit sealed UI state
   (`Loading` / `Ready` / `Failed`). They cancel superseded loads; Search cancels its debounce.
 - **domain** holds pure rules (`nextIndex`, `progressLabel`, `orderRecent`) with JVM tests. No Android

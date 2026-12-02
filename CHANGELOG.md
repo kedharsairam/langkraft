@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — feature pass from owner review
+## Unreleased — feature and visual pass from owner review
 
 - Home situation chips (Basics through Travel & emergency) jump into the current language.
 - Search: relevance ranking, language and situation filters, lesson/situation-name matching,
@@ -10,6 +10,9 @@
 - Language index shows a context card, labelled sound-check replay and conversation-kit chips.
 - Conversation kits: read-only sequences built from existing phrases in a situation.
 - Build-time provenance cross-check against ATTRIBUTION.txt; screenshot gates at 1x and 2x.
+- Bottom bar now uses safe-drawing insets and a measured height instead of OEM-dependent
+  navigation-bar padding; all screen reserves follow the measured value, not fixed dp constants.
+- Labelled rhythm/register rows in the language context card; reduced Home's trailing spacer.
 
 ## 2.10.0 — 2026-12-02
 

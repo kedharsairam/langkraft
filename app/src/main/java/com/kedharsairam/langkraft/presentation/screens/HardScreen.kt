@@ -81,7 +81,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
             is HardUiState.Ready -> {
                 if (entry != null) {
                     // Detail — cycles only the starred pile, clamped at both ends.
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = Spacing.BarReserve)) {
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).bottomBarReserve()) {
                         Spacer(Modifier.height(Spacing.S))
                         AnimatedContent(
                             targetState = (pos ?: 0),
@@ -129,7 +129,7 @@ fun HardScreen(onBack: () -> Unit, vm: HardViewModel = viewModel()) {
                     Spacer(Modifier.height(Spacing.M))
                     LazyColumn(Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(Spacing.S),
-                        contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
+                        contentPadding = PaddingValues(bottom = LocalBottomBarReserve.current)) {
                         s.phrases.mapIndexed { idx, e -> idx to e }
                             .groupBy { it.second.lang }.forEach { (_, entries) ->
                                 item(key = "hdr-$entries") {

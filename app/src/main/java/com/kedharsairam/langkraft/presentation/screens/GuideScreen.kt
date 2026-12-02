@@ -23,7 +23,7 @@ fun GuideScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(C.Ground)) {
         KTopBar("Guide", onBack = onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.Screen).padding(bottom = Spacing.BarReserve)) {
+            .padding(horizontal = Spacing.Screen).bottomBarReserve()) {
             Spacer(Modifier.height(Spacing.S))
 
             OptionCard("Reading a phrase", listOf(

@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Alignment
@@ -56,6 +57,7 @@ import com.kedharsairam.langkraft.presentation.theme.LocalPalette
 import com.kedharsairam.langkraft.presentation.theme.LangColors
 import com.kedharsairam.langkraft.presentation.theme.LocalHighContrast
 import com.kedharsairam.langkraft.presentation.theme.LgMotion
+import com.kedharsairam.langkraft.presentation.theme.LocalBottomBarReserve
 import com.kedharsairam.langkraft.presentation.theme.LocalReduceMotionOverride
 import com.kedharsairam.langkraft.presentation.components.LocalHapticsEnabled
 import com.kedharsairam.langkraft.presentation.viewmodels.PreferencesViewModel
@@ -131,6 +133,9 @@ fun LangKraftNav(onExit: () -> Unit) {
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as LangKraftApp
     val repo = remember { UserStateRepository(app) }
     val wideNav = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp >= 600.dp
+    val barDensity = androidx.compose.ui.platform.LocalDensity.current
+    var barReserve by remember { mutableStateOf(112.dp) }
+    val insetPadding = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)
 
     val dest = backStack?.destination
     val activeTab = when (dest?.route) {
@@ -144,6 +149,7 @@ fun LangKraftNav(onExit: () -> Unit) {
         else -> LangTab.LANGUAGES
     }
 
+    androidx.compose.runtime.CompositionLocalProvider(LocalBottomBarReserve provides barReserve) {
     GlassContainer(
         modifier = Modifier.fillMaxSize(),
         content = {
@@ -297,10 +303,12 @@ fun LangKraftNav(onExit: () -> Unit) {
         if (!wideNav) {
             GlassBox(
                 modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(vertical = 2.dp)
-                    .padding(horizontal = 24.dp)
-                    .fillMaxWidth(),
+                    .windowInsetsPadding(insetPadding)
+                    .padding(bottom = 8.dp)
+                    .fillMaxWidth()
+                    .onSizeChanged { size ->
+                        barReserve = (size.height / barDensity.density).dp + 16.dp
+                    },
                 blur = 0.95f,
                 scale = 0.12f,
                 centerDistortion = 0f,
@@ -332,6 +340,7 @@ fun LangKraftNav(onExit: () -> Unit) {
         }
         }
     )
+    } // bar metrics
 
 } // LangKraftNav
 

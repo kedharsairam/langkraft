@@ -176,10 +176,13 @@ fun LanguageScreen(
                     if (openLesson == null) {
                         s.sound?.let { sound ->
                             Column(Modifier.fillMaxWidth().kraftPanel().padding(Spacing.S)) {
-                                KLabel("LANGUAGE CONTEXT", color = C.Accent)
+                                KLabel("RHYTHM", color = C.Accent)
                                 Spacer(Modifier.height(Spacing.Xs))
                                 Text(sound.rhythm, style = LgFootnote, color = C.Ink)
-                                Text(sound.registerFirst, style = LgFootnote, color = C.Muted)
+                                Spacer(Modifier.height(Spacing.S))
+                                KLabel("POLITE REGISTER", color = C.Accent)
+                                Spacer(Modifier.height(Spacing.Xs))
+                                Text(sound.registerFirst, style = LgFootnote, color = C.Ink)
                             }
                             Spacer(Modifier.height(Spacing.S))
                             KActionButton("Review sound check", { replay = true },
@@ -203,7 +206,7 @@ fun LanguageScreen(
                     }
 
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.S),
-                        contentPadding = PaddingValues(bottom = Spacing.BarReserve)) {
+                        contentPadding = PaddingValues(bottom = LocalBottomBarReserve.current)) {
                         if (openLesson == null) {
                             SITUATIONS.forEach { section ->
                                 val lessons = themes.filter { it in section.lessonIds }
@@ -300,7 +303,7 @@ fun LanguageScreen(
                         Spacer(Modifier.height(Spacing.S))
                         KStepper(lessonPos + 1, lessonVisible.size, { vm.prev() }, { vm.next() })
                         // Fixed action row outside the LazyColumn — measured 20dp clearance at 104dp.
-                        Spacer(Modifier.height(Spacing.BarReserveLesson))
+                        Spacer(Modifier.height(LocalBottomBarReserve.current))
                     }
                 }
                 }
@@ -327,7 +330,7 @@ private fun BriefingScreen(
         Column(Modifier.fillMaxWidth().weight(1f)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Spacing.Screen)
-            .padding(bottom = Spacing.BarReserve),
+            .bottomBarReserve(),
             verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
             Text("Ready for $languageName", style = LgTitle1, color = C.Ink)
             Text("A few key tips before you start.", style = LgSubhead, color = C.Muted)
@@ -339,7 +342,7 @@ private fun BriefingScreen(
         }
         Column(Modifier.fillMaxWidth()
             .padding(horizontal = Spacing.Screen, vertical = Spacing.S)
-            .padding(bottom = Spacing.BarReserveBriefing)) {
+            .bottomBarReserve()) {
             KPrimary("Acknowledge", onAck)
         }
     }
